@@ -151,7 +151,7 @@ Proposed, to be replaced with Nidhi's own words:
 - Began as SentinelGraph at the CyberShield Hackathon 2026. `Cybershield`, `sentinelgraph` and `APKSentinel` are shown as **one** project with a history, not three.
 
 **Loom**, a marketplace for women's self-help groups in Kerala.
-- A graph matches skills to work and assembles teams across groups. The graph decides; the language model only explains the match, in spoken Malayalam.
+- A graph matches skills to work and assembles teams across groups. Each match is explained in Malayalam from a fixed template and can be read aloud; no language model decides or writes the match.
 - Winner, Girlathon 4.0. Live demo linked. Team project: credit teammates and state Nidhi's part.
 
 **Crypto Graph**, illicit Bitcoin transactions.
@@ -169,7 +169,7 @@ Proposed, to be replaced with Nidhi's own words:
 - B.Tech in Computer Science (AI and Data Science), IIIT Kottayam, 2024 to 2028.
 
 ### Open source
-Lead with merged work in Cirq, tqec and Deltakit, linked to the actual pull requests. Then the totals (30 merged across 8 repositories at the time of writing), naming Sva as the largest share at 21. Then GitHub activity and competitive programming figures, kept small.
+Lead with the 6 merged pull requests in five established quantum projects: Cirq, Deltakit, tqec, QuTiP and Amazon Braket Examples, each linked. Then the totals (30 merged across 8 repositories at the time of writing), naming Sva as the largest share at 21. Then GitHub activity and competitive programming figures, kept small.
 
 ### Awards
 - Winner, Girlathon 4.0, GDG MACE, 2026.

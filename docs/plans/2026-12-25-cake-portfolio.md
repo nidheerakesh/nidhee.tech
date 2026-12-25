@@ -215,7 +215,7 @@ expect(sectionShift(100, 600, 800)).toBe(1);
 ```
 
 - [ ] **Step 2:** Run them. Expected: fail.
-- [ ] **Step 3:** Build the header and sections to spec sections 3, 4 and 7. Projects are menu entries on the sweet side and a terminal listing on the dark side, using the same markup. Open source leads with links to merged pull requests in Cirq, tqec and Deltakit; look up the exact URLs on GitHub and record them in `content/open-source.ts`.
+- [ ] **Step 3:** Build the header and sections to spec sections 3, 4 and 7. Projects are menu entries on the sweet side and a terminal listing on the dark side, using the same markup. Open source leads with links to merged pull requests in Cirq, Deltakit, tqec, QuTiP and Amazon Braket Examples; look up the exact URLs on GitHub and record them in `content/open-source.ts`.
 - [ ] **Step 4:** Build `CakeStage`: the cake is sticky beside the sections from 900px up; one scroll listener updates through `requestAnimationFrame`; reduced motion keeps `shift` at 0. The opening parts the layers once over 1.2s with the cake visible throughout. Below 900px, use `LayerBand` at the start of each section.
 - [ ] **Step 5:** Run `npm test && npm run build && npm run test:e2e -- home --trace off`. Expected: passes.
 - [ ] **Step 6:** Commit: `feat: build home page layers`.
