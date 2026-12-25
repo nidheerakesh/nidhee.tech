@@ -9,8 +9,7 @@ export function Experience() {
           <li key={role.place}>
             <div className="entry-line">
               <h3 className="row-title">{role.title}</h3>
-              <span className="dots" aria-hidden="true" />
-              {role.when && <p className="entry-result">{role.when}</p>}
+              {role.when && <><span className="dots" aria-hidden="true" /><p className="entry-result">{role.when}</p></>}
             </div>
             <p className="entry-kind">{role.place}</p>
             {role.points && <ul className="points">{role.points.map((p) => <li key={p}>{p}</li>)}</ul>}

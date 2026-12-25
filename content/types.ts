@@ -28,7 +28,7 @@ export interface Project {
 
 export interface Role { title: string; place: string; when?: string; points?: string[] }
 export interface Pull { project: string; what: string; href: string }
-export interface Award { event: string; host: string; result: string; year?: number; group: "Hackathons" | "Contests and programmes" }
+export interface Award { event: string; host?: string; result: string; year?: number; group: "Hackathons" | "Contests and programmes" }
 export interface Certification { name: string; issuer: string; date: string; href: string }
 
 export interface Figures {

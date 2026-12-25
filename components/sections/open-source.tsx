@@ -6,7 +6,7 @@ export function OpenSource({ figures }: { figures: Figures }) {
   const all = [...pulls, ...otherPulls];
   const sva = figures.topRepos.find((r) => r.repo === "moneytosms/Sva")?.merged;
   const stats = [
-    { label: "contributions on GitHub", value: figures.contributions.toLocaleString("en-IN") },
+    { label: "contributions on GitHub", value: figures.contributions },
     { label: "LeetCode problems solved", value: figures.leetcodeSolved },
     { label: "Codeforces rating", value: figures.codeforcesRating },
     { label: "CodeChef rating", value: figures.codechefRating },
@@ -28,7 +28,7 @@ export function OpenSource({ figures }: { figures: Figures }) {
         {sva ? ` ${sva} of them are in Sva, a team project.` : null}
       </p>
       <dl className="stats">
-        {stats.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+        {stats.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value.toLocaleString("en-IN")}</dd></div>)}
       </dl>
     </Layer>
   );

@@ -17,7 +17,7 @@ export function Awards() {
                   <span className="dots" aria-hidden="true" />
                   <p className="entry-result">{a.result}</p>
                 </div>
-                <p className="entry-kind">{[a.host, a.year].filter(Boolean).join(", ")}</p>
+                {(a.host || a.year) && <p className="entry-kind">{[a.host, a.year].filter(Boolean).join(", ")}</p>}
               </li>
             ))}
           </ul>
