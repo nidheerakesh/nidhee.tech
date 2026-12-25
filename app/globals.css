@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+[data-side="sweet"] {
+  color-scheme: light;
+  --ground: #fbf3f5;
+  --surface: #e6c4d3;
+  --ink: #2f1026;
+  --muted: #6b4a60;
+  --accent: #8c1f5c;
+  --on-accent: #ffffff;
+  --layer-a: #8f4a6d;
+  --layer-b: #4e1a3d;
+  --cream: #fffaf6;
+  --icing: #f3dde4;
+  --icing-top: #fff5f6;
+  --line: #d3a9bc;
+  --font-display: var(--face-bodoni);
+}
+
+[data-side="dark"] {
+  color-scheme: dark;
+  --ground: #160d14;
+  --surface: #26121f;
+  --ink: #f5e6ee;
+  --muted: #b99aac;
+  --accent: #f08fc0;
+  --on-accent: #160d14;
+  --layer-a: #4d2440;
+  --layer-b: #8c1f5c;
+  --cream: #dcb9ca;
+  --icing: #26121f;
+  --icing-top: #3a1c30;
+  --line: #4d2f42;
+  --font-display: var(--face-mono);
+}
+
+:root {
+  --font-body: var(--face-sans);
+  --font-mono: var(--face-mono);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  p { max-width: 62ch; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+}
