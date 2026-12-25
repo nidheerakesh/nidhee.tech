@@ -53,8 +53,8 @@ test("scores on the home page carry their caveat", () => {
   expect(projects.find((p) => p.slug === "crypto-graph")!.headline).toMatch(/XGBoost/);
 });
 
-test("the Loom role matches the credits in its repository", () => {
+test("the Loom role matches its commit history", () => {
   const { role } = projects.find((p) => p.slug === "loom")!;
-  expect(role).toMatch(/^I built the backend/);
-  expect(role).toMatch(/Anjana Nandakumar led research, user flows/);
+  expect(role).toMatch(/^I designed and built all of Loom/);
+  expect(role).toMatch(/team of three, with Niveditha G\. S\. and Anjana Nandakumar/);
 });

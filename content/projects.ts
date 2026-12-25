@@ -106,7 +106,7 @@ export const projects: Project[] = [
     links: [{ label: "Live demo", href: "https://loom-lovat-phi.vercel.app" }, gh("nidheerakesh/loom")],
     metrics: [
       { label: "Girlathon 4.0, GDG MACE", value: "Winner" },
-      { label: "Built by", value: "Team of 3" },
+      { label: "Commits, all mine", value: "129" },
     ],
     problem:
       "Many women in self-help groups can take on paid work but never hear about it. The biggest orders are often invisible, because no single person could fill them.",
@@ -117,7 +117,7 @@ export const projects: Project[] = [
       "Each match is explained in Malayalam from a fixed template and can be read aloud. No language model decides or writes it.",
     ],
     limitations: ["It was built for a hackathon and the demo runs on sample data."],
-    role: "I built the backend: the database, the matching and team-building engine, the API and sign-in, and the deployment. Niveditha G. S. built the frontend, and Anjana Nandakumar led research, user flows and testing.",
+    role: "I designed and built all of Loom: the requirements and user flows, the interface, the backend and matching engine, and the deployment. We entered Girlathon as a team of three, with Niveditha G. S. and Anjana Nandakumar.",
     award: "Winner, Girlathon 4.0",
   },
   {
