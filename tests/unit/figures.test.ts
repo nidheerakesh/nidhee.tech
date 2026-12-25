@@ -24,6 +24,7 @@ test.each([
   ["a missing file", undefined, github, stats],
   ["a missing field", oss, {}, stats],
   ["a missing site", oss, github, { LeetCode: { solved: 1 } }],
+  ["an empty repo list", { ...oss, top: [] }, github, stats],
   ["a malformed repo list", { ...oss, top: [{ repo: 4 }] }, github, stats],
 ])("rejects %s", (_, a, b, c) => {
   expect(() => parseFigures(a, b, c)).toThrow();

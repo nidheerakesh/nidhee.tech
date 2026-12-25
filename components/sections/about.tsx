@@ -14,7 +14,7 @@ export function About() {
       <dl className="skills">
         {profile.skills.map((s) => <div key={s.name}><dt>{s.name}</dt><dd>{s.items.join(", ")}</dd></div>)}
       </dl>
-      <h3 className="minor">Get in touch</h3>
+      <h3 id="contact" className="minor">Get in touch</h3>
       <p className="contact"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
       <ul className="contact-links">
         {profile.links.map((l) => <li key={l.href}><a href={l.href}>{l.label}</a></li>)}

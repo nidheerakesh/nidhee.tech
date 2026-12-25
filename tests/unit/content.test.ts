@@ -45,3 +45,16 @@ test("Crypto Graph reports that the baseline won, with its caveat", () => {
 test("certifications stay empty until some are supplied", () => {
   expect(certifications).toEqual([]);
 });
+
+test("scores on the home page carry their caveat", () => {
+  const note = (slug: string) => projects.find((p) => p.slug === slug)!.note;
+  expect(note("apksentinel")).toMatch(/84 test apps/);
+  expect(note("quantum-volatility")).toMatch(/classical/i);
+  expect(projects.find((p) => p.slug === "crypto-graph")!.headline).toMatch(/XGBoost/);
+});
+
+test("the Loom role matches the credits in its repository", () => {
+  const { role } = projects.find((p) => p.slug === "loom")!;
+  expect(role).toMatch(/^I built the backend/);
+  expect(role).toMatch(/Anjana Nandakumar led research, user flows/);
+});

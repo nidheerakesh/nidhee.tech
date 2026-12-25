@@ -34,7 +34,7 @@ Everything on the page comes from `content/`.
 
 ## Figures
 
-GitHub, LeetCode, Codeforces and CodeChef figures are read at build time from the data files in [nidheerakesh/nidheerakesh](https://github.com/nidheerakesh/nidheerakesh). If any are missing or malformed, the build uses `content/figures.snapshot.json` instead. The site rebuilds daily to keep them current.
+GitHub, LeetCode, Codeforces and CodeChef figures are read at build time from the data files in [nidheerakesh/nidheerakesh](https://github.com/nidheerakesh/nidheerakesh). If any are missing or malformed, the build uses `content/figures.snapshot.json` instead. The site rebuilds daily to keep them current. GitHub pauses scheduled runs after 60 days without a commit here; turn them back on from the Actions tab.
 
 ## Checks
 

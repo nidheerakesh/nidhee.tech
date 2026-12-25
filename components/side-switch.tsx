@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { saveSide, type Side } from "@/lib/side";
 
 function storage(): Storage | null {
@@ -11,6 +11,20 @@ function storage(): Storage | null {
   }
 }
 
+/** Text runs to different heights on each side, so hold the line being read where it is. */
+function keepPlace(change: () => void) {
+  if (scrollY === 0) return change();
+  const top = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
+  const anchor = [...document.querySelectorAll("main :is(h1, h2, h3, p, li, dt, dd)")].find((el) => {
+    const box = el.getBoundingClientRect();
+    return box.height > 0 && box.top >= top;
+  });
+  const before = anchor?.getBoundingClientRect().top ?? 0;
+  change();
+  const after = anchor?.getBoundingClientRect().top ?? 0;
+  scrollBy({ top: after - before, behavior: "instant" });
+}
+
 /**
  * Both labels are in the page and CSS shows the right one, so the button is
  * correct before React loads and when a stored side is restored.
@@ -18,6 +32,21 @@ function storage(): Storage | null {
 export function SideSwitch() {
   const wanted = useRef<Side | null>(null);
   const cut = useRef<ViewTransition | null>(null);
+
+  // While a cut is running the browser sends every click to <html>, so pass it on to what was clicked.
+  useEffect(() => {
+    const forward = (event: MouseEvent) => {
+      if (!cut.current || event.target !== document.documentElement) return;
+      const { clientX: x, clientY: y } = event;
+      const hit = [...document.querySelectorAll<HTMLElement | SVGAElement>("a, button")].find((el) => {
+        const box = el.getBoundingClientRect();
+        return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      });
+      hit?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+    };
+    addEventListener("click", forward);
+    return () => removeEventListener("click", forward);
+  }, []);
 
   function flip() {
     const root = document.documentElement;
@@ -28,7 +57,7 @@ export function SideSwitch() {
     wanted.current = next;
     saveSide(storage(), next);
 
-    const apply = () => { root.dataset.side = next; };
+    const apply = () => keepPlace(() => { root.dataset.side = next; });
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (still || !document.startViewTransition) return apply();
 

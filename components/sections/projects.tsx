@@ -13,7 +13,10 @@ export function Projects() {
               <span className="dots" aria-hidden="true" />
               <p className="entry-result">{p.headline}</p>
             </div>
-            <p className="entry-kind">{p.kind}, {p.year}</p>
+            <div className="entry-sub">
+              <p className="entry-kind">{p.kind}, {p.year}</p>
+              {p.note && <p className="entry-kind">{p.note}</p>}
+            </div>
             <p>{p.summary}</p>
             <ul className="stack" aria-label="Built with">{p.stack.map((s) => <li key={s}>{s}</li>)}</ul>
           </li>

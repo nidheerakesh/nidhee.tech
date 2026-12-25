@@ -26,10 +26,17 @@ export function CakeStage({ children }: { children: ReactNode }) {
 
     const draw = () => {
       frame = 0;
-      const middle = innerHeight / 2;
-      for (const { link, slab, section } of layers) {
+      // The reading line sits in the upper part of the screen. At the very end of the
+      // page it can go no further, so the linked section wins if it is on screen.
+      const line = Math.min(innerHeight / 2, 360);
+      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const linked = layers.find(({ section }) => `#${section.id}` === location.hash);
+      const linkedTop = linked?.section.getBoundingClientRect().top ?? -1;
+      const last = atEnd ? (linked && linkedTop >= 0 && linkedTop < innerHeight ? linked : layers.at(-1)) : undefined;
+      for (const layer of layers) {
+        const { link, slab, section } = layer;
         const { top, bottom, height } = section.getBoundingClientRect();
-        const active = top <= middle && bottom > middle;
+        const active = last ? layer === last : top <= line && bottom > line;
         const shift = active && !still.matches ? Math.min(1, sectionShift(top, height, innerHeight) * 2) : 0;
         for (const el of [link, slab]) el.style.setProperty("--shift", shift.toFixed(3));
         if (active) link.setAttribute("aria-current", "true");

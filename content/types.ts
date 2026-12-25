@@ -13,6 +13,8 @@ export interface Project {
   summary: string;
   /** The one result shown beside the title. */
   headline: string;
+  /** What a reader needs beside the headline to read it fairly. */
+  note?: string;
   year: number;
   featured: boolean;
   stack: string[];

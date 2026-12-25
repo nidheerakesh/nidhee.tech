@@ -19,7 +19,7 @@ function count(source: unknown, ...path: string[]): number {
 /** Throws unless every figure is present and usable. */
 export function parseFigures(oss: unknown, github: unknown, stats: unknown): Figures {
   const top = read(oss, "top");
-  if (!Array.isArray(top)) throw new Error("Expected a list at top");
+  if (!Array.isArray(top) || top.length === 0) throw new Error("Expected a list at top");
   return {
     mergedPrs: count(oss, "merged"),
     prRepos: count(oss, "repos"),
