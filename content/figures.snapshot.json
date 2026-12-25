@@ -1,0 +1,15 @@
+{
+  "mergedPrs": 30,
+  "prRepos": 8,
+  "contributions": 1650,
+  "leetcodeSolved": 104,
+  "codeforcesRating": 867,
+  "codechefRating": 1096,
+  "topRepos": [
+    { "repo": "moneytosms/Sva", "merged": 21 },
+    { "repo": "moneytosms/qcproj", "merged": 2 },
+    { "repo": "tqec/tqec", "merged": 2 },
+    { "repo": "quantumlib/Cirq", "merged": 1 },
+    { "repo": "Deltakit/deltakit", "merged": 1 }
+  ]
+}
