@@ -235,5 +235,5 @@ None of these block building; the site leaves an item out until it is confirmed.
 3. Any certifications: name, issuer, date, link.
 4. Year and project for Beach Hack; teammates to credit for Loom and SentinelGraph.
 5. Whether GDG and TEDx roles are current.
-6. Whether the CyberShield entry reached the finals.
+6. Settled: the CyberShield entry (SentinelGraph, now APKSentinel) did not reach the finals, so nothing claims it.
 7. Whether to list Smart India Hackathon entries, and their results.
