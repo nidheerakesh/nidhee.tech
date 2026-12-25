@@ -233,7 +233,7 @@ None of these block building; the site leaves an item out until it is confirmed.
 1. Nidhi's own opening statement.
 2. A résumé PDF without a phone number, with the Crypto Graph description corrected.
 3. Any certifications: name, issuer, date, link.
-4. Year and project for Beach Hack; teammates to credit for Loom and SentinelGraph.
+4. Year and project for Beach Hack; teammates to credit are settled (Loom: built by Nidhi, entered as a team of three; SentinelGraph: solo).
 5. Whether GDG and TEDx roles are current.
 6. Settled: the CyberShield entry (SentinelGraph, now APKSentinel) did not reach the finals, so nothing claims it.
 7. Whether to list Smart India Hackathon entries, and their results.

@@ -42,6 +42,10 @@ test("Crypto Graph reports that the baseline won, with its caveat", () => {
   expect(sage?.caveat).toMatch(/test set/);
 });
 
+test("APKSentinel says who built it", () => {
+  expect(projects.find((p) => p.slug === "apksentinel")!.role).toMatch(/^My own project/);
+});
+
 test("certifications stay empty until some are supplied", () => {
   expect(certifications).toEqual([]);
 });

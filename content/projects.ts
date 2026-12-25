@@ -31,6 +31,7 @@ export const projects: Project[] = [
       "It only reads code. Packed or heavily disguised apps can hide the strings and calls it looks for.",
       "The results come from one split and have not been tested on a separate dataset.",
     ],
+    role: "My own project, from the first hackathon version to the current one.",
     history:
       "It began as SentinelGraph at the CyberShield Hackathon 2026, was written up as a research-style paper, and was then rebuilt as APKSentinel.",
   },
