@@ -1,0 +1,53 @@
+# nidhee.tech
+
+My portfolio: a cake cut open, where each layer is a section. One switch flips it between a sweet side and a dark developer side. Both sides share the same facts.
+
+Built with Next.js, TypeScript and Tailwind CSS, exported as static files to GitHub Pages.
+
+## Run it
+
+Needs Node 22 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+To see the exact files that get deployed, run `npm run build`, then `npm run preview`.
+
+## Change the content
+
+Everything on the page comes from `content/`.
+
+| To change | Edit |
+|---|---|
+| Opening line, about, skills, links | `content/profile.ts` |
+| Projects | `content/projects.ts` |
+| Experience | `content/experience.ts` |
+| Pull requests | `content/open-source.ts` |
+| Awards and certifications | `content/awards.ts` |
+| Section order | `content/sections.ts`, then match it in `app/page.tsx` |
+| Résumé | Replace `public/NidhiRakesh_Resume.pdf` |
+
+- **Projects:** `featured: true` gives a project its own page. Add its diagram to `components/diagrams.tsx` and its slug to the test in `tests/unit/content.test.ts`.
+- **Certifications:** the group appears once the list has an entry. Update the test that expects it to be empty.
+
+## Figures
+
+GitHub, LeetCode, Codeforces and CodeChef figures are read at build time from the data files in [nidheerakesh/nidheerakesh](https://github.com/nidheerakesh/nidheerakesh). If any are missing or malformed, the build uses `content/figures.snapshot.json` instead. The site rebuilds daily to keep them current.
+
+## Checks
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+node scripts/check-size.mjs
+node scripts/check-resume.mjs
+node scripts/check-links.mjs
+```
+
+The browser tests need Chromium once: `npx playwright install chromium`.
+
+Pushing to `main` deploys the site. The deploy stops if the résumé is missing or has a phone number in it.
