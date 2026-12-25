@@ -54,3 +54,33 @@
     html { scroll-behavior: auto; }
   }
 }
+
+/* ---- The two sides ---- */
+[data-side="sweet"] .on-dark,
+[data-side="dark"] .on-sweet { display: none; }
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.switch span::first-letter { text-transform: uppercase; }
+.switch:hover { background: var(--accent); color: var(--on-accent); }
+
+/* The knife cut: the new side is revealed along a moving diagonal. */
+@keyframes knife {
+  from { clip-path: polygon(0 0, 0 0, -30% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 130% 0, 100% 100%, 0 100%); }
+}
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: knife 0.9s cubic-bezier(0.65, 0, 0.35, 1) both; mix-blend-mode: normal; }

@@ -1,0 +1,85 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const side = (page: Page) => page.locator("html").getAttribute("data-side");
+const toDark = (page: Page) => page.getByRole("button", { name: "Switch to dark side" });
+const toSweet = (page: Page) => page.getByRole("button", { name: "Switch to sweet side" });
+
+test("switches, renames itself and is remembered", async ({ page }) => {
+  await page.goto("/");
+  await toDark(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+  await expect(toSweet(page)).toBeVisible();
+  await page.reload();
+  expect(await side(page)).toBe("dark");
+});
+
+test("two quick presses end on the last side asked for, with nothing stuck", async ({ page }) => {
+  await page.goto("/");
+  await expect(toDark(page)).toBeVisible();
+  await page.evaluate(async () => {
+    const button = document.querySelector<HTMLButtonElement>("[data-side-switch]")!;
+    button.click();
+    await new Promise((r) => setTimeout(r, 100));
+    button.click();
+  });
+  await page.waitForTimeout(1200);
+  expect(await side(page)).toBe("sweet");
+  expect(await page.evaluate(() => localStorage.getItem("side"))).toBe("sweet");
+  await toDark(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+});
+
+test("presses in the same instant still cancel out", async ({ page }) => {
+  await page.goto("/");
+  await expect(toDark(page)).toBeVisible();
+  await page.evaluate(() => {
+    const button = document.querySelector<HTMLButtonElement>("[data-side-switch]")!;
+    button.click();
+    button.click();
+  });
+  await page.waitForTimeout(1200);
+  expect(await side(page)).toBe("sweet");
+});
+
+test("works when the browser blocks storage", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });
+  });
+  await page.goto("/");
+  expect(await side(page)).toBe("sweet");
+  await toDark(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+  expect(errors).toEqual([]);
+});
+
+test("a stored side is set before the page paints", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("side", "dark");
+    document.addEventListener("DOMContentLoaded", () => {
+      (window as unknown as { early: string | undefined }).early = document.documentElement.dataset.side;
+    });
+  });
+  await page.goto("/");
+  expect(await page.evaluate(() => (window as unknown as { early: string }).early)).toBe("dark");
+});
+
+test("reduced motion swaps without the knife cut", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    (window as unknown as { cuts: number }).cuts = 0;
+    document.startViewTransition = (() => { (window as unknown as { cuts: number }).cuts++; }) as never;
+  });
+  await page.goto("/");
+  await toDark(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+  expect(await page.evaluate(() => (window as unknown as { cuts: number }).cuts)).toBe(0);
+});
+
+test("works in browsers without view transitions", async ({ page }) => {
+  await page.addInitScript(() => { (document as unknown as { startViewTransition: undefined }).startViewTransition = undefined; });
+  await page.goto("/");
+  await toDark(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+});
