@@ -2,7 +2,10 @@
 
     python art/export.py <folder of renders> public/cake
 """
+import io
+import struct
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -40,12 +43,43 @@ for shot, target_width in WIDTHS.items():
             picture.resize((560, 653), Image.LANCZOS).save(target / f"{name}-small.webp", quality=76, method=6)
         picture.save(target / f"{name}.webp", quality=QUALITY.get(shot, 82), method=6)
 
-# The turning cake: every frame on one sheet, seven to a row.
-frames = sorted((source / "turn-sweet").glob("*.png"))
-if frames:
-    pictures = [Image.open(f) for f in frames]
-    w, h = pictures[0].size
-    sheet = Image.new("RGBA", (w * 7, h * -(-len(frames) // 7)))
-    for i, picture in enumerate(pictures):
-        sheet.paste(picture, (i % 7 * w, i // 7 * h))
-    sheet.save(target / "turn.webp", quality=64, method=6)
+
+
+def reel(name, folder, small, quality, small_quality, light=None):
+    """Packs a moving shot into one file: a count, that many lengths, then the pictures one after another."""
+    files = sorted(folder.glob("*.png"))
+    if not files:
+        return
+    for suffix, fit, quality in (("", lambda p: p, quality), ("-small", small, small_quality)):
+        def packed(file):
+            part = io.BytesIO()
+            picture = Image.open(file)
+            if light:
+                picture = light(picture, files.index(file) / (len(files) - 1))
+            fit(picture).save(part, "WEBP", quality=quality, method=5)
+            return part.getvalue()
+
+        with ThreadPoolExecutor(4) as pool:
+            parts = list(pool.map(packed, files))
+        pack = struct.pack(f"<{len(parts) + 1}I", len(parts), *map(len, parts)) + b"".join(parts)
+        (target / f"{name}{suffix}.reel").write_bytes(pack)
+        print(name + suffix, len(parts), "pictures", len(pack) // 1024, "KB")
+
+
+def brighten(picture, progress):
+    """Deep in the dark cake there is little light left, so the last stretch is lifted until the crumb shows."""
+    gain = 1 + 1.3 * min(1, max(0, (progress - 0.8) / 0.16))
+    r, g, b, a = picture.convert("RGBA").split()
+    return Image.merge("RGBA", (*(c.point(lambda v: min(255, round(v * gain if v < 100 else 100 * gain + (v - 100) * (255 - 100 * gain) / 155))) for c in (r, g, b)), a))
+
+
+def middle(picture):
+    """Phones only see the middle of the wide shot: the same 6 by 7 as the still."""
+    width = picture.height * 6 / 7
+    left = (picture.width - width) / 2
+    return picture.resize((540, 630), Image.LANCZOS, (left, 0, left + width, picture.height))
+
+
+reel("turn", source / "turn-sweet", lambda p: p.resize((420, 490), Image.LANCZOS), 60, 44)
+for side in ("sweet", "dark"):
+    reel(f"slice-{side}", source / f"slice-{side}", middle, 56, 42, brighten if side == "dark" else None)

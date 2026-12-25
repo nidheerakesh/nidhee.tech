@@ -86,7 +86,7 @@ test("works in browsers without view transitions", async ({ page }) => {
 
 test("the cake turns from its sweet side to its dark side and back", async ({ page }) => {
   await page.goto("/");
-  await page.waitForResponse((r) => r.url().endsWith("/cake/turn.webp"));
+  await page.waitForResponse((r) => /\/cake\/turn(-small)?\.reel$/.test(r.url()));
   await page.waitForTimeout(500);
   const angle = () => page.locator(".cake-shot").evaluate((el) => (el as HTMLElement).dataset.turning ?? null);
   await page.mouse.click(...(await toDark(page).boundingBox().then((b) => [b!.x + 20, b!.y + 20] as const)));

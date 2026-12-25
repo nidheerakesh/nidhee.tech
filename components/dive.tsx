@@ -2,9 +2,11 @@
 
 import { useEffect } from "react";
 import { loadTwirl } from "./twirl";
-import { camera, clamp, ENTRY } from "@/lib/dive";
+import { camera, clamp, ENTRY, filmBox } from "@/lib/dive";
+import { reel, type Reel } from "@/lib/reel";
 
 const DEPTH_MM = 240;
+const EASE_MS = 90;
 const PICTURES = ["cake", "near", "close", "sponge-a", "sponge-b", "seam", "gauge", "foot"];
 
 /**
@@ -19,11 +21,12 @@ export function Dive() {
     const world = $<HTMLElement>(".scene-cake");
     const text = $<HTMLElement>(".hero");
     const cover = $<HTMLElement>(".scene-cover");
+    const film = $<HTMLCanvasElement>(".scene-film");
     const cake = $<HTMLElement>(".cake-shot");
     const gauge = $<HTMLElement>(".gauge");
     const berry = $<HTMLElement>(".gauge-berry");
     const depth = $<HTMLElement>(".gauge-depth");
-    if (!scene || !frame || !world || !text || !cover || !cake || !gauge || !berry || !depth) return;
+    if (!scene || !frame || !world || !text || !cover || !film || !cake || !gauge || !berry || !depth) return;
 
     const slabs = [...document.querySelectorAll<HTMLElement>(".slab")].map((slab) => ({
       slab,
@@ -33,7 +36,13 @@ export function Dive() {
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let entry = { x: 0, y: 0 };
     let middle = { x: 0, y: 0 };
+    let start = { x: 0, y: 0, width: 1, height: 1 };
+    let screen = start;
     let queued = 0;
+    let slicing: Reel | undefined;
+    let shown = 0; // Where the camera is. It glides after the scroll position, so a mouse wheel's steps do not show.
+    let last = 0;
+    let painted = "";
 
     const measure = () => {
       world.style.transform = "";
@@ -45,7 +54,27 @@ export function Dive() {
       const from = world.getBoundingClientRect();
       entry = { x: shot.left + shot.width * ENTRY.x - from.left, y: shot.top + shot.height * ENTRY.y - from.top };
       middle = { x: box.left + box.width / 2 - from.left, y: box.top + box.height / 2 - from.top };
+      start = { x: shot.left - box.left, y: shot.top - box.top, width: shot.width, height: shot.height };
+      screen = { x: 0, y: 0, width: box.width, height: box.height };
       draw();
+    };
+
+    /** The knife, the slice coming out and the way in, painted over the whole opening. */
+    const paint = (dive: number) => {
+      const now = slicing?.at(dive);
+      const brush = film.getContext("2d");
+      if (!now || !brush) return;
+      const to = filmBox(dive, start, screen, now.picture.width / now.picture.height);
+      const drawn = [now.index, to.x, to.y, to.height, screen.width, screen.height].map(Math.round).join();
+      if (drawn === painted) return;
+      painted = drawn;
+      // No sharper than the picture itself: extra pixels would only cost time.
+      const sharp = Math.max(1, Math.min(devicePixelRatio, 2, Math.ceil((now.picture.height / to.height) * 4) / 4));
+      const width = Math.round(screen.width * sharp), height = Math.round(screen.height * sharp);
+      if (film.width !== width || film.height !== height) Object.assign(film, { width, height });
+      else brush.clearRect(0, 0, width, height);
+      brush.drawImage(now.picture, to.x * sharp, to.y * sharp, to.width * sharp, to.height * sharp);
+      film.dataset.frame = String(now.index);
     };
 
     const draw = () => {
@@ -54,16 +83,27 @@ export function Dive() {
       const room = scene.offsetHeight - frame.offsetHeight + parseFloat(getComputedStyle(scene).marginBottom) + innerHeight * 0.1;
       const at = scene.getBoundingClientRect().top;
       const top = parseFloat(getComputedStyle(frame).top) || 0;
-      const dive = still.matches || getComputedStyle(frame).position !== "sticky" ? 0 : clamp((Math.min(top, at + scrollY) - at) / room);
-      const { scale, pull, text: shown, cover: covered } = camera(dive);
+      const target = still.matches || getComputedStyle(frame).position !== "sticky" ? 0 : clamp((Math.min(top, at + scrollY) - at) / room);
+      // Only change between the filmed and the plain dive where they look the same.
+      if (target === 0 || target === 1) frame.toggleAttribute("data-filming", target > 0 && !!slicing?.ready);
+      else if (shown === 0 && slicing?.ready) frame.setAttribute("data-filming", "");
+      const filming = frame.hasAttribute("data-filming");
+      const now = performance.now();
+      const near = filming && Math.abs(target - shown) > 0.0005 && at + scene.offsetHeight > 0;
+      shown = near ? shown + (target - shown) * (1 - Math.exp(-Math.min(50, now - last) / EASE_MS)) : target;
+      last = now;
+      if (near) queue();
+      const dive = shown;
+      const { scale, pull, text: legible, cover: covered } = camera(dive);
       const x = entry.x + (middle.x - entry.x) * pull - entry.x * scale;
       const y = entry.y + (middle.y - entry.y) * pull - entry.y * scale;
-      world.style.transform = dive ? `translate(${x}px, ${y}px) scale(${scale})` : "";
+      world.style.transform = dive && !filming ? `translate(${x}px, ${y}px) scale(${scale})` : "";
       world.style.setProperty("--labels", String(clamp(1 - dive * 6)));
-      text.style.opacity = dive ? String(shown) : "";
-      text.style.transform = dive ? `translateX(${(shown - 1) * 80}px)` : "";
+      text.style.opacity = dive ? String(legible) : "";
+      text.style.transform = dive ? `translateX(${(legible - 1) * 80}px)` : "";
       frame.toggleAttribute("data-diving", dive > 0.2);
-      cover.style.opacity = String(covered);
+      cover.style.opacity = String(filming ? 0 : covered);
+      if (filming) paint(dive);
 
       const line = Math.min(innerHeight / 2, 360);
       const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
@@ -101,13 +141,27 @@ export function Dive() {
     };
     if (document.readyState === "complete") closeUps();
     else addEventListener("load", closeUps, { once: true });
+    const openFilm = () => {
+      if (still.matches) return;
+      const next = reel(`slice-${document.documentElement.dataset.side === "dark" ? "dark" : "sweet"}`);
+      if (next === slicing) return;
+      if (slicing) slicing.onframe = undefined;
+      frame.removeAttribute("data-filming");
+      slicing = next;
+      painted = "";
+      if (!next) return;
+      next.onframe = () => { if (frame.hasAttribute("data-filming")) queue(); };
+      void next.load(shown).then(() => queue());
+    };
+    const turned = () => { openFilm(); measure(); };
     const warm = setTimeout(() => {
       const other = document.documentElement.dataset.side === "dark" ? "sweet" : "dark";
       const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
       if (saving) return;
+      openFilm();
       loadTwirl();
       for (const name of PICTURES) new Image().src = `/cake/${name}-${other}.webp`;
-    }, 1500);
+    }, 600);
 
     measure();
     const watch = new ResizeObserver(measure);
@@ -116,7 +170,7 @@ export function Dive() {
     frame.addEventListener("focusin", surface);
     addEventListener("scroll", queue, { passive: true });
     addEventListener("resize", measure);
-    addEventListener("sidechange", measure);
+    addEventListener("sidechange", turned);
     still.addEventListener("change", measure);
     return () => {
       clearTimeout(warm);
@@ -126,7 +180,7 @@ export function Dive() {
       frame.removeEventListener("focusin", surface);
       removeEventListener("scroll", queue);
       removeEventListener("resize", measure);
-      removeEventListener("sidechange", measure);
+      removeEventListener("sidechange", turned);
       still.removeEventListener("change", measure);
     };
   }, []);

@@ -22,6 +22,7 @@ export default async function Home() {
           <div className="scene-frame">
             <Hero />
             <div className="scene-cake"><Cake sections={sections} /></div>
+            <canvas className="scene-film" aria-hidden="true" />
             <div className="scene-cover tone-a" aria-hidden="true" />
           </div>
         </div>

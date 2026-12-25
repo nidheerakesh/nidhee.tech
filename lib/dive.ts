@@ -13,6 +13,23 @@ export function camera(progress: number) {
   };
 }
 
+/** The filmed dive starts exactly on the still cake and grows to fill the screen before its edges would show. */
+export function filmBox(progress: number, cake: Box, screen: Box, shape: number): Box {
+  const t = clamp(progress / 0.34);
+  const m = t * t * (3 - 2 * t);
+  const full = Math.max(screen.height, screen.width / shape);
+  const height = cake.height * (full / cake.height) ** m;
+  const middle = (from: number, to: number) => from + (to - from) * m;
+  return {
+    x: middle(cake.x + cake.width / 2, screen.x + screen.width / 2) - (height * shape) / 2,
+    y: middle(cake.y + cake.height / 2, screen.y + screen.height / 2) - height / 2,
+    width: height * shape,
+    height,
+  };
+}
+
+export type Box = { x: number; y: number; width: number; height: number };
+
 /** Bare sponge between two drips, as a share of the picture's width and height. Printed by art/cake.py. */
 export const ENTRY = { x: 0.57348, y: 0.33456 };
 

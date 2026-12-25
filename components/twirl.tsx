@@ -1,32 +1,27 @@
 "use client";
 
 import { SideText } from "./side-text";
+import { reel } from "@/lib/reel";
 import type { Side } from "@/lib/side";
 
-const FRAMES = 28;
-const COLUMNS = 7;
-export const TURN_MS = 1200;
-export const TURN_SHEET = "/cake/turn.webp";
+const TURN_MS = 1300;
 
 let running = 0;
-let sheet: HTMLImageElement | undefined;
+const front = () => (document.documentElement.dataset.side === "dark" ? 1 : 0);
 
-/** Loads the pictures of the turning cake ahead of the first twirl. */
+/** Loads the turning cake ahead of the first twirl. */
 export function loadTwirl() {
-  if (sheet) return;
-  sheet = new Image();
-  sheet.src = TURN_SHEET;
+  void reel("turn")?.load(front());
 }
-
-const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** Half a turn: the cake's other side comes round to the front. Returns false if the cake is not in view or not ready. */
 export function twirl(to: Side): boolean {
   const cake = document.querySelector<HTMLElement>(".cake-shot");
-  const stage = cake?.querySelector<HTMLElement>(".cake-turn");
+  const stage = cake?.querySelector<HTMLCanvasElement>(".cake-turn");
   const box = cake?.getBoundingClientRect();
+  const turn = reel("turn");
   loadTwirl();
-  if (!cake || !stage || !box || box.bottom < 0 || cake.closest("[data-diving]") || !sheet?.complete || !sheet.naturalWidth) return false;
+  if (!cake || !stage || !box || box.bottom < 0 || cake.closest("[data-diving]") || !turn?.ready) return false;
 
   cancelAnimationFrame(running);
   // A press part-way through a turn carries on from the angle the cake is at.
@@ -36,13 +31,18 @@ export function twirl(to: Side): boolean {
   const length = TURN_MS * Math.max(0.35, Math.abs(goal - from));
   const start = performance.now();
   const show = () => {
-    const frame = Math.round(at * (FRAMES - 1));
-    stage.style.backgroundPosition = `${((frame % COLUMNS) / (COLUMNS - 1)) * 100}% ${(Math.floor(frame / COLUMNS) / (FRAMES / COLUMNS - 1)) * 100}%`;
+    const picture = turn.at(at)?.picture;
+    if (picture) {
+      // Setting the size also wipes the last picture.
+      stage.width = picture.width;
+      stage.height = picture.height;
+      stage.getContext("2d")?.drawImage(picture, 0, 0);
+    }
     cake.dataset.turning = String(at);
   };
   const step = (now: number) => {
     const t = Math.min(1, Math.max(0, (now - start) / length));
-    at = from + (goal - from) * ease(t);
+    at = from + (goal - from) * t; // The wind-up, the turn and the settle are in the pictures.
     show();
     if (t < 1) running = requestAnimationFrame(step);
     else delete cake.dataset.turning;

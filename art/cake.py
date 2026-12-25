@@ -1,9 +1,10 @@
 """Models and renders the cake with Blender's Python module.
 
     pip install bpy==5.3.1 numpy pillow
-    python art/cake.py <shot> <side> <output.png> [quality]
+    python art/cake.py <shot> <side> <output.png> [quality] [frames]
 
-Shots: cake, near, close, turn, gauge, sponge-a, sponge-b, seam, base, raspberry, blackberry
+`turn` and `slice` are moving shots: their output is a folder, and `frames` picks some of them, as start:stop:step.
+Shots: cake, near, close, turn, slice, gauge, sponge-a, sponge-b, seam, base, raspberry, blackberry
 Sides: sweet, dark
 """
 import math
@@ -27,8 +28,10 @@ PALETTE = {
     "icing": ((0.86, 0.33, 0.43), (0.012, 0.005, 0.005)),
     "plate": ((0.90, 0.86, 0.85), (0.03, 0.026, 0.032)),
 }
-TURNING = shot in ("cake", "near", "close", "turn")
-FRAMES = 28
+TURNING = shot in ("cake", "near", "close", "turn", "slice")
+FRAMES = {"turn": 48, "slice": 44}.get(shot, 1)
+# The slice is cut between the rosettes, a little left of the middle, on whichever half faces the camera.
+CUT = [math.radians(d) + (math.pi if side == "dark" else 0) for d in (-127.55, -67.55)]
 
 
 # ---- Surfaces ----
@@ -90,6 +93,24 @@ def grid(name, x, y, z, material, shade=None):
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
     return obj
+
+
+def ring(name, a, x, y, z, material, shade=None):
+    """A band around the cake. For the slice shot it comes apart where the knife goes."""
+    if shot != "slice":
+        return grid(name, x, y, z, material, shade)
+    lo, hi = (int(np.abs(a - c).argmin()) for c in CUT)
+    RIMS[name] = [(z[:, i], np.hypot(x[:, i], y[:, i])) for i in (lo, hi)]
+    for part, holder in ((slice(0, lo + 1), None), (slice(lo, hi + 1), SLICE), (slice(hi, None), None)):
+        obj = grid(name, x[:, part], y[:, part], z[:, part], material, None if shade is None else shade[:, part])
+        obj.parent = holder
+
+
+RIMS = {}  # The outline of each band where it is cut, so the cut faces meet it exactly.
+
+
+def in_slice(x, y):
+    return shot == "slice" and CUT[0] < math.atan2(y, x) < CUT[1]
 
 
 def material(name, color, rough=0.5, sss=0.0, radius=(1, 0.4, 0.3), scale=0.03, coat=0.0, shade=False, bump=0.0, bump_scale=60.0):
@@ -155,10 +176,13 @@ def shade_of(h):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 TURNTABLE = bpy.data.objects.new("turntable", None)
 bpy.context.collection.objects.link(TURNTABLE)
+SLICE = bpy.data.objects.new("slice", None)
+bpy.context.collection.objects.link(SLICE)
 CRUMB = crumb()
 sponge = {t: material(f"sponge-{t}", PALETTE[t], 0.82, 0.12, scale=0.02, shade=True, bump=0.25, bump_scale=140) for t in "ab"}
 for mat in sponge.values():
     mat.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.2
+PIT = material("pit", PALETTE["b"], 0.9)
 cream = material("cream", PALETTE["cream"], 0.42, 0.35, (1, 0.7, 0.5), 0.03, bump=0.10, bump_scale=22)
 icing = material("icing", PALETTE["icing"], 0.2, 0.12, (1, 0.5, 0.5), 0.03, coat=0.7)
 
@@ -237,6 +261,7 @@ def dollop(at, size, seed):
     ridge = 1 + 0.15 * np.cos(8 * (a + h * 2.6)) * (1 - h * 0.6)
     obj = grid("dollop", np.cos(a) * body * ridge, np.sin(a) * body * ridge, h * 1.25, cream)
     obj.location, obj.scale, obj.rotation_euler = at, (size,) * 3, (0, 0, r.uniform(0, 6))
+    return obj
 
 
 # Stills only need the half that faces the camera.
@@ -254,14 +279,17 @@ def build_cake(topping=True, fine=False):
         wobble = 0.008 * np.sin(a * 2 + i * 2) + 0.005 * np.sin(a * 6 + i)
         r = 1 + h * 1.25 - rounding + wobble
         z = z0 + CREAM + t * SPONGE + 0.004 * np.sin(a * 4 + i)
-        grid(f"sponge{i}", r * np.cos(a), r * np.sin(a), z, sponge["b" if i % 2 else "a"], shade_of(h))
+        ring(f"sponge{i}", a[0], r * np.cos(a), r * np.sin(a), z, sponge["b" if i % 2 else "a"], shade_of(h))
         # Cream pressed out between the layers, a little uneven.
         a, t = np.meshgrid(np.linspace(*SWEEP, 1400), np.linspace(-math.pi / 2, math.pi / 2, 40))
         u = a / math.tau
         push = 0.022 + 0.012 * sample(noise_soft, u * 2 + i * 0.3, u * 0 + i * 0.17) + 0.004 * sample(noise_soft, u * 8, t * 0.15 + i * 0.2)
         thick = CREAM / 2 * (1.12 + 0.09 * sample(noise_soft, u * 4 + 0.5, u * 0 + i * 0.31))
         r = 0.985 + push * np.cos(t) ** 0.6
-        grid(f"cream{i}", r * np.cos(a), r * np.sin(a), z0 + CREAM / 2 + thick * np.sin(t), cream)
+        ring(f"cream{i}", a[0], r * np.cos(a), r * np.sin(a), z0 + CREAM / 2 + thick * np.sin(t), cream)
+    if shot == "slice":  # A core just under the surface, for the same reason as the backing in cut_faces.
+        a, z = np.meshgrid(np.linspace(*SWEEP, 400), np.linspace(0.01, TOP, 20))
+        ring("core", a[0], 0.93 * np.cos(a), 0.93 * np.sin(a), z, PIT)
     if not topping:
         return
     # The icing: a pool on top that rounds the edge and runs down the side.
@@ -270,24 +298,98 @@ def build_cake(topping=True, fine=False):
     run = drips(a / math.tau + 0.5, 11, 13, 0.05, 0.31, repeat=2)
     body = rounded(run, d, math.tau / (cols - 1), 0.40 / 329, 0.016)
     r = np.where(body > 0, 1.0 + 0.046 * body, 0.95)
-    grid("run", r * np.cos(a), r * np.sin(a), TOP - d, icing)
+    ring("run", a[0], r * np.cos(a), r * np.sin(a), TOP - d, icing)
     s, a = np.meshgrid(np.linspace(0, 1, 160), np.linspace(-math.pi, math.pi, 721), indexing="ij")
     edge = 0.045
     rr = np.where(s < 0.7, s / 0.7 * (1.049 - edge), 1.049 - edge + edge * np.sin(np.clip((s - 0.7) / 0.3, 0, 1) * math.pi / 2))
     zz = TOP + edge * np.cos(np.clip((s - 0.7) / 0.3, 0, 1) * math.pi / 2) + 0.004 * sample(noise_soft, rr * np.cos(a) * 0.4, rr * np.sin(a) * 0.4) * (s < 0.7)
-    grid("pool", rr * np.cos(a), rr * np.sin(a), zz, icing)
+    ring("pool", a[0], rr * np.cos(a), rr * np.sin(a), zz, icing)
 
     top = TOP + 0.045
     for k in range(12):
         t = k / 12 * math.tau + 0.13
-        dollop((0.80 * math.cos(t), 0.80 * math.sin(t), top - 0.01), 0.135, k % 6)
+        rosette = dollop((0.80 * math.cos(t), 0.80 * math.sin(t), top - 0.01), 0.135, k % 6)
         kind = k % 2
-        raspberry((0.80 * math.cos(t), 0.80 * math.sin(t), top + 0.235), 0.098, BLACK if kind else RED, 40 + k % 6, bool(kind))
+        berry = raspberry((0.80 * math.cos(t), 0.80 * math.sin(t), top + 0.235), 0.098, BLACK if kind else RED, 40 + k % 6, bool(kind))
+        if in_slice(math.cos(t), math.sin(t)):
+            rosette.parent = berry.parent = SLICE
     pile = [(0, 0, 0.1), (0.24, 0.06, 0.1), (-0.22, 0.1, 0.1), (0.08, -0.25, 0.1), (-0.17, -0.2, 0.1), (0.1, 0.26, 0.1), (-0.05, 0.02, 0.3), (0.17, -0.09, 0.28), (-0.2, -0.05, 0.27), (0.3, -0.24, 0.09), (-0.38, -0.08, 0.09)]
     for k, (x, y, z) in enumerate(pile):
-        raspberry((x, y, top + z), 0.13, BLACK if k in (1, 4, 6, 10) else RED, 80 + k, k in (1, 4, 6, 10))
+        berry = raspberry((x, y, top + z), 0.13, BLACK if k in (1, 4, 6, 10) else RED, 80 + k, k in (1, 4, 6, 10))
+        if in_slice(x, y) and math.hypot(x, y) > 0.2:
+            berry.parent = SLICE
     for x, y, turn in ((0.2, -0.36, -0.7), (-0.33, -0.28, 3.7), (0.02, 0.1, 1.2), (-0.1, -0.05, 2.6)):
         leaf((x, y, top + (0.05 if y < -0.2 else 0.36)), 0.3, turn, 0.3)
+
+
+def cut_faces():
+    """The inside of the cake: what the knife leaves on either side of each cut."""
+    made = []
+    for end, (angle, toward) in enumerate(((CUT[0], 1), (CUT[1], -1))):
+        out, across = np.array((math.cos(angle), math.sin(angle))), np.array((-math.sin(angle), math.cos(angle)))
+        for holder, way in ((None, toward), (SLICE, -toward)):
+            def face(name, rim, start, reach, lift, mat, shade=None):
+                """`reach` runs from `start` (0) to the outline (1). The surface lies flat again where it meets the outline."""
+                z, edge = rim
+                r = start + reach * (edge[:, None] - start)
+                lift = way * lift * np.clip((1 - reach) * 40, 0, 1)
+                obj = grid(name, r * out[0] + lift * across[0], r * out[1] + lift * across[1], np.repeat(z[:, None], reach.shape[1], 1), mat, shade)
+                obj.parent = holder
+                made.append(obj)
+
+            def finer(rim, rows):
+                at = np.linspace(0, len(rim[0]) - 1, rows)
+                return tuple(np.interp(at, np.arange(len(rim[0])), v) for v in rim)
+
+            for i in range(LAYERS):
+                seed = i * 0.23 + angle + (0.4 if holder else 0)
+                rim = finer(RIMS[f"sponge{i}"][end], 420)
+                reach = np.repeat(np.linspace(0, 1, 1500)[None], 420, 0)
+                h = sample(CRUMB, reach * 1.03 + seed, rim[0][:, None] + seed * 1.7)
+                face(f"inside{i}", rim, -0.03, reach, h * 1.1, sponge["b" if i % 2 else "a"], shade_of(h))
+                rim = finer(RIMS[f"cream{i}"][end], 40)
+                reach = np.repeat(np.linspace(0, 1, 700)[None], 40, 0)
+                t = np.linspace(-1, 1, 40)[:, None]
+                face(f"filling{i}", rim, -0.03, reach, 0.004 + 0.007 * np.sqrt(1 - t**2) + 0.003 * sample(noise_soft, reach * 4 + seed, t * 0.1), cream)
+            # A dark sheet just behind the face, so no light shows through where layers meet.
+            face("backing", (np.linspace(0.01, TOP, 40), np.full(40, 0.92)), -0.03, np.repeat(np.linspace(0, 1, 40)[None], 40, 0), np.full((40, 40), -0.04), PIT)
+            # The icing is solid: a slab on top, and the thickness of any drip the knife went through.
+            z, edge = RIMS["pool"][end]
+            z = np.concatenate([[TOP - 0.004], z[::-1]])
+            face("glaze", (z, np.concatenate([edge[-1:], edge[::-1]])), -0.03, np.repeat(np.linspace(0, 1, 60)[None], len(z), 0), np.zeros((len(z), 60)), icing)
+            z, edge = RIMS["run"][end]
+            z, edge = z[edge > 0.96], edge[edge > 0.96]
+            face("drip", (z, edge), 0.98, np.repeat(np.linspace(0, 1, 12)[None], len(z), 0), np.full((len(z), 12), 0.008), icing)
+    return made
+
+
+def steel():
+    mat = material("steel", (0.62, 0.61, 0.65), 0.2)
+    mat.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1
+    return mat
+
+
+def solid(name, outline, thick, mat, bevel=0.004):
+    """A flat shape given a thickness, standing in the x-z plane."""
+    mesh = bpy.data.meshes.new(name)
+    n = len(outline)
+    points = [(x, y, z) for y in (-thick / 2, thick / 2) for x, z in outline]
+    mesh.from_pydata(points, [], [range(n), range(2 * n - 1, n - 1, -1), *[(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]])
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    soften = obj.modifiers.new("soften", "BEVEL")
+    soften.width, soften.segments = bevel, 3
+    return obj
+
+
+def knife():
+    """Lies along x, tip at the middle of the cake, edge down."""
+    root = bpy.data.objects.new("knife", None)
+    bpy.context.collection.objects.link(root)
+    solid("blade", [(0.05, 0.16), (0.16, 0.05), (0.32, 0), (1.62, 0), (1.62, 0.24), (0.2, 0.24)], 0.014, steel(), 0.005).parent = root
+    solid("handle", [(1.6, 0.045), (1.75, 0.03), (2.35, 0.02), (2.42, 0.06), (2.42, 0.15), (2.35, 0.19), (1.6, 0.19)], 0.075, material("handle", (0.10, 0.028, 0.022), 0.3, coat=0.5), 0.025).parent = root
+    return root
 
 
 def plate():
@@ -312,6 +414,19 @@ def light(at, to, size, power, color=(1, 1, 1)):
     obj.location = at
     bpy.context.collection.objects.link(obj)
     aim(obj, to)
+
+
+def glide(keys, t):
+    """A smooth path through (time, *values) keys, easing in at the first and out at the last."""
+    times, values = np.array([k[0] for k in keys]), np.array([k[1:] for k in keys], float)
+    slope = np.zeros_like(values)
+    for i in range(1, len(keys) - 1):
+        before, after = ((values[j + 1] - values[j]) / (times[j + 1] - times[j]) for j in (i - 1, i))
+        slope[i] = np.where(before * after > 0, 2 * before * after / np.where(before + after == 0, 1, before + after), 0)
+    i = int(np.clip(np.searchsorted(times, t, "right") - 1, 0, len(keys) - 2))
+    span = times[i + 1] - times[i]
+    u = min(1, max(0, (t - times[i]) / span))
+    return (2 * u**3 - 3 * u**2 + 1) * values[i] + (u**3 - 2 * u**2 + u) * span * slope[i] + (3 * u**2 - 2 * u**3) * values[i + 1] + (u**3 - u**2) * span * slope[i + 1]
 
 
 def aim(obj, to):
@@ -371,6 +486,8 @@ if TURNING:
     zoom = {"near": 2.5, "close": 6}.get(shot, 1)
     build_cake(fine=zoom > 1)
     plate()
+    if shot == "slice":
+        INSIDES = cut_faces()
     for obj in list(bpy.context.collection.objects):
         if obj is not TURNTABLE and not obj.parent:
             obj.parent = TURNTABLE
@@ -392,7 +509,11 @@ if TURNING:
         if shot == "close":
             size = (1500, 1750)
     if shot == "turn":
-        samples, size = 24, (560, 654)
+        samples, size = 24, (760, 887)
+    if shot == "slice":  # Same view as the still, only wider, so the first frame lands exactly on it.
+        samples, size = 14, (1280, 800)
+        data.sensor_fit, data.sensor_height, data.clip_start = "VERTICAL", 36, 0.01
+        KNIFE = knife()
 elif shot == "gauge":
     build_cake(topping=False)
     studio(side == "dark")
@@ -475,11 +596,54 @@ scene.view_settings.look = "Medium High Contrast"
 scene.view_settings.exposure = 0.35
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
-if shot == "turn":  # Half a turn on the stand. `out` is a folder.
-    for frame in range(FRAMES):
-        t = frame / (FRAMES - 1)
-        TURNTABLE.rotation_euler.z = math.pi * t
-        studio(t)
+
+
+def turn_to(t):
+    """Half a turn on the stand: a small wind-up, the turn, a small settle. The same forwards and backwards."""
+    swing = 0.035 * (math.sin(math.pi * min(1, t / 0.22)) ** 2 - math.sin(math.pi * min(1, (1 - t) / 0.22)) ** 2)
+    u = min(1, max(0, (t - 0.1) / 0.8))
+    TURNTABLE.rotation_euler.z = math.pi * (u**3 * (u * (6 * u - 15) + 10)) - swing
+    studio(u * u * (3 - 2 * u))
+
+
+def slice_to(t):
+    """Two cuts, the slice drawn out, then the camera goes in through the gap to the sponge."""
+    flip = -1 if side == "dark" else 1
+    up = TOP + 1.9
+    for obj in INSIDES:  # Nothing shows on the outside until the knife is through.
+        obj.hide_render = t < 0.38
+    height, which = glide([(0, up, 0), (0.13, 0.02, 0), (0.17, 0.02, 0), (0.23, TOP + 0.75, 0.6), (0.27, TOP + 0.6, 1), (0.37, 0.02, 1), (0.40, 0.02, 1), (0.52, up + 0.6, 1)], t)
+    angle = math.radians(-127.55 + 60 * which)
+    KNIFE.location, KNIFE.rotation_euler = (0, 0, height), (0, 0, angle)
+    x, y, z, twist = glide([(0, 0, 0, 0, 0), (0.40, 0, 0, 0, 0), (0.56, -0.12, -0.85, 0.05, -0.05), (0.70, -1.2, -2.0, 0.05, -0.5), (0.84, -3.6, -3.4, -0.1, -0.9), (1, -5, -4.5, -0.1, -1)], t)
+    SLICE.location, SLICE.rotation_euler.z = (flip * x, flip * y, z), twist
+    ax, ay, az, bx, by, bz, zoom = glide(CAMERA, t)
+    scene.camera.location = (ax, ay, az)
+    aim(scene.camera, (bx, by, bz))
+    scene.camera.data.lens = math.exp(zoom)
+
+
+LENS = lambda mm: math.log(mm)
+CAMERA = [
+    (0, 0, -11.5, 3.6, 0, 0, 1.0, LENS(112)),
+    (0.40, 0.1, -9.2, 3.5, 0, 0, 1.05, LENS(104)),
+    (0.66, 0.42, -4.6, 3.0, -0.12, -0.35, 1.35, LENS(72)),
+    (0.86, 0.2, -1.55, 2.12, -0.3, -0.42, 1.72, LENS(48)),
+    (1, -0.176, -0.558, 1.89, -0.335, -0.436, 1.872, LENS(40)),
+]
+if FRAMES > 1:
+    pose = {"turn": turn_to, "slice": slice_to}[shot]
+    chosen = range(FRAMES)[slice(*[int(v) if v else None for v in sys.argv[5].split(":")])] if len(sys.argv) > 5 else range(FRAMES)
+    scene.render.use_persistent_data = True
+    if shot == "turn":  # Real motion blur, so the fast middle of the turn stays smooth.
+        scene.render.use_motion_blur, scene.render.motion_blur_shutter = True, 0.35
+    for frame in chosen:
+        if shot == "turn":
+            for at in (frame - 1, frame + 1, frame):
+                pose(min(1, max(0, at / (FRAMES - 1))))
+                TURNTABLE.keyframe_insert("rotation_euler", frame=at)
+            scene.frame_set(frame)
+        pose(frame / (FRAMES - 1))
         scene.render.filepath = f"{out}/{frame:02}.png"
         bpy.ops.render.render(write_still=True)
 else:

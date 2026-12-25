@@ -96,7 +96,7 @@
 @keyframes round-to-right { to { transform: translateX(10%); } }
 @keyframes round-to-left { to { transform: translateX(-10%); } }
 ::view-transition { background: var(--ground); }
-::view-transition-old(root), ::view-transition-new(root) { animation: 1.2s cubic-bezier(0.65, 0, 0.35, 1) both; mix-blend-mode: normal; }
+::view-transition-old(root), ::view-transition-new(root) { animation: 1.3s cubic-bezier(0.65, 0, 0.35, 1) both; mix-blend-mode: normal; }
 [data-side="dark"]::view-transition-new(root) { animation-name: round-from-left; }
 [data-side="dark"]::view-transition-old(root) { animation-name: round-to-right; }
 [data-side="sweet"]::view-transition-new(root) { animation-name: round-from-right; }
@@ -106,9 +106,9 @@
 ::view-transition-old(cake) { display: none; }
 ::view-transition-new(cake) { animation: none; mix-blend-mode: normal; }
 ::view-transition-group(cake) { animation: none; }
-.cake-turn { position: absolute; inset: 0; display: none; background: url(/cake/turn.webp) 0 0 / 700% 400%; }
+.cake-turn { position: absolute; inset: 0; display: none; width: 100%; height: 100%; }
 [data-turning] .cake-turn { display: block; }
-.cake-shot[data-turning] img { visibility: hidden; }
+.cake-shot[data-turning] img, [data-filming] .cake-shot img { visibility: hidden; }
 
 /* ---- Shared type ---- */
 h1, h2, .entry h3, .wordmark, .page-title { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
@@ -164,6 +164,8 @@ main a:not(.button, .cake-label), .site-footer a {
 .scene-frame { position: relative; }
 .hero { padding: 2.5rem var(--side) 1rem; }
 .scene-cake { padding: 0 var(--side); }
+.scene-film { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
+[data-filming] .scene-film { display: block; }
 .scene-cover { position: absolute; inset: 0; background: var(--sponge) 50% 0 / 44rem; opacity: 0; pointer-events: none; }
 .statement { font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.5; margin-top: 1.25rem; max-width: 34ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
@@ -269,6 +271,7 @@ html:not(:has([data-side-switch])) .twirl { display: none; }
 .cake { position: relative; width: min(100% - 6.25rem, 21rem); margin-inline: auto 6.25rem; }
 .cake-shot { position: relative; aspect-ratio: 6 / 7; animation: settle 1.2s cubic-bezier(0.3, 0, 0.2, 1) 0.15s; }
 .cake-shot::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: 3%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, var(--shade), transparent); }
+[data-filming] .cake-shot::before { opacity: var(--labels, 1); }
 .cake-shot img[data-src] { display: none; }
 .cake-shot img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cake-label {
@@ -288,7 +291,7 @@ html:not(:has([data-side-switch])) .twirl { display: none; }
 
 /* The opening is one screen tall and stays put while the camera flies in. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 640px) {
-  .scene { height: 260svh; margin-bottom: -90svh; }
+  .scene { height: 330svh; margin-bottom: -90svh; }
   .scene[data-flat] { height: auto; margin-bottom: 0; }
   .scene:not([data-flat]) .scene-frame { position: sticky; top: 4rem; height: calc(100svh - 4rem); overflow: clip; }
   .scene-cake { transform-origin: 0 0; }

@@ -29,7 +29,7 @@ export function Cake({ sections }: { sections: Section[] }) {
               style={zoom === 1 ? undefined : { transform: `translate(${percent(ENTRY.x - 0.5)}, ${percent(ENTRY.y - 0.5)}) scale(${1 / zoom})` }}
             />
           )))}
-        <div className="cake-turn" />
+        <canvas className="cake-turn" />
       </div>
       {sections.map((section, i) => (
         <a key={section.id} className="cake-label" href={`#${section.id}`} aria-label={section.label} style={{ left: percent(EDGE.x), top: percent(EDGE.top + i * EDGE.step) }}>
