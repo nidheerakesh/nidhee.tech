@@ -73,10 +73,9 @@
   font-size: 0.9375rem;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s ease-out;
 }
 .switch span::first-letter { text-transform: uppercase; }
-.switch:hover { background: var(--accent); color: var(--on-accent); }
 
 /* The knife cut: the new side is revealed along a moving diagonal. */
 @keyframes knife {
@@ -105,7 +104,6 @@ main a:not(.button, .cake-label), .site-footer a {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-main a:not(.button, .cake-label):hover, .site-footer a:hover { text-decoration-thickness: 2px; }
 
 .kicker, .entry-kind, .stack, .entry-result { color: var(--muted); font-size: 0.9375rem; }
 [data-side="dark"] :is(.kicker, .entry-kind, .stack, .entry-result, .pull-number, .stats dd) { font-family: var(--font-mono); font-size: 0.875rem; }
@@ -127,7 +125,6 @@ main a:not(.button, .cake-label):hover, .site-footer a:hover { text-decoration-t
 [data-side="dark"] .wordmark { font-size: 1.125rem; padding: 0.875rem 0; }
 .site-header nav { display: none; }
 .site-header nav a, .header-resume { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.5rem; font-weight: 600; font-size: 0.9375rem; }
-.site-header nav a:hover, .header-resume:hover, .wordmark:hover { color: var(--accent); }
 .header-resume { text-decoration: underline; text-underline-offset: 0.25em; }
 
 .site-footer {
@@ -154,10 +151,9 @@ main a:not(.button, .cake-label):hover, .site-footer a:hover { text-decoration-t
   border-radius: 4px;
   color: var(--accent);
   font-weight: 600;
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s ease-out;
 }
-.button-main, .button:hover { background: var(--accent); color: var(--on-accent); }
-.button-main:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.button-main { background: var(--accent); color: var(--on-accent); }
 [data-side="dark"] .button { font-family: var(--font-mono); font-size: 0.9375rem; }
 
 .layer-section { padding-bottom: 4.5rem; }
@@ -175,8 +171,6 @@ main a:not(.button, .cake-label):hover, .site-footer a:hover { text-decoration-t
 .entry h3 a::after { content: ""; position: absolute; inset: 0; }
 .entry h3 a:focus-visible { outline: none; }
 .entry:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-.entry:hover h3 a { color: var(--accent); }
-.entry:hover .dots { border-color: var(--accent); }
 .entry-sub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; margin-bottom: 0.5rem; }
 .stack { display: flex; flex-wrap: wrap; margin-top: 0.75rem; }
 .stack li:not(:last-child)::after { content: "/"; content: "/" / ""; margin: 0 0.5em; color: var(--accent); }
@@ -234,7 +228,7 @@ main a:not(.button, .cake-label):hover, .site-footer a:hover { text-decoration-t
 [data-side="dark"] .cake-label text { font-family: var(--font-mono); font-size: 15px; font-weight: 400; }
 .leader { stroke: var(--muted); }
 .leader-dot { fill: var(--ground); stroke: var(--ink); stroke-width: 1.5; }
-.cake-label:hover text, .cake-label[aria-current] text { fill: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
+.cake-label[aria-current] text { fill: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
 .cake-label:focus-visible { outline: none; }
 .cake-label:focus-visible rect { stroke: var(--accent); stroke-width: 2; }
 
@@ -264,9 +258,24 @@ main a:not(.button, .cake-label):hover, .site-footer a:hover { text-decoration-t
   [data-side="sweet"] .site-header .site-header-row .wordmark { font-family: var(--font-body); font-style: normal; font-size: 1.125rem; letter-spacing: 0; padding: 0.875rem 0; }
 }
 
+/* ---- Pointer feedback ---- */
+/* Touch screens can leave :hover on after a tap, so only real pointers get it. */
+@media (hover: hover) and (pointer: fine) {
+  .switch:hover { background: var(--accent); color: var(--on-accent); }
+  main a:not(.button, .cake-label):hover, .site-footer a:hover { text-decoration-thickness: 2px; }
+  .site-header nav a:hover, .header-resume:hover, .wordmark:hover { color: var(--accent); }
+  .button:hover { background: var(--accent); color: var(--on-accent); }
+  .button-main:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+  .entry:hover h3 a { color: var(--accent); }
+  .entry:hover .dots { border-color: var(--accent); }
+  .cake-label:hover text { fill: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
+}
+:is(.switch, .button):active { transform: scale(0.97); }
+
 @media (prefers-reduced-motion: reduce) {
   .part { animation: none; }
   .layer, .cake-label, .switch, .button { transition: none; }
+  :is(.switch, .button):active { transform: none; }
 }
 
 /* ---- Project pages ---- */
