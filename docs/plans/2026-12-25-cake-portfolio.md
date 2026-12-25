@@ -110,7 +110,7 @@ export async function loadFigures(fetcher?: typeof fetch): Promise<Figures>;    
 
 ```ts
 expect(sections.map(s => s.id)).toEqual(["projects","experience","open-source","research","awards","about"]);
-expect(projects.filter(p => p.featured).map(p => p.slug)).toEqual(["apksentinel","loom","crypto-graph"]);
+expect(projects.filter(p => p.featured).map(p => p.slug)).toEqual(["apksentinel","quantum-volatility","crypto-graph","loom","sahayi"]);
 expect(certifications).toEqual([]);
 // every featured project has problem, how and limitations, and every href is https
 // JSON.stringify of all content does not match /\+?91[-\s]?\d{10}|\b\d{10}\b/
@@ -224,9 +224,9 @@ expect(sectionShift(100, 600, 800)).toBe(1);
 
 **Files:** Create `app/projects/[slug]/page.tsx`, `app/not-found.tsx`, `tests/e2e/projects.spec.ts`, `scripts/check-resume.mjs`. Later add `public/NidhiRakesh_Resume.pdf`.
 
-- [ ] **Step 1:** Write the failing tests: each featured slug returns 200 with one `h1`; metrics and role come before the "How it works" heading; the Crypto Graph page contains "0.800", "0.632" and "test set"; the APKSentinel page contains "84 test apps" and "SentinelGraph"; an unknown slug shows the not-found page with a link home; pages have the header, résumé link and switch.
+- [ ] **Step 1:** Write the failing tests: each featured slug returns 200 with one `h1`; metrics and role come before the "How it works" heading; the Crypto Graph page contains "0.800", "0.632" and "test set"; the APKSentinel page contains "84 test apps" and "SentinelGraph"; the Quantum Volatility page contains "0.570", "1.196" and "0.518"; an unknown slug shows the not-found page with a link home; pages have the header, résumé link and switch.
 - [ ] **Step 2:** Run them. Expected: fail.
-- [ ] **Step 3:** Implement with `generateStaticParams` for featured projects and `dynamicParams = false`. Each page gets one SVG diagram: evidence graph for APKSentinel, skill matching for Loom, time split for Crypto Graph.
+- [ ] **Step 3:** Implement with `generateStaticParams` for featured projects and `dynamicParams = false`. Each page gets one SVG diagram: evidence graph for APKSentinel, two-qubit circuit for Quantum Volatility, time split for Crypto Graph, skill matching for Loom, lesson flow for Sahayi.
 - [ ] **Step 4:** Write `scripts/check-resume.mjs`. It extracts the PDF's text and exits 1 if the file is missing, contains a 10-digit phone number, or contains no readable text. Run it in the deploy workflow, not in `build`, so work can continue before the new PDF arrives.
 - [ ] **Step 5:** Run the build and tests. Expected: pass. `node scripts/check-resume.mjs` is expected to fail until Nidhi supplies the new PDF.
 - [ ] **Step 6:** Commit: `feat: add project pages`.

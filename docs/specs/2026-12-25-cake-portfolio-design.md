@@ -62,14 +62,14 @@ The page is one tall layer cake, cut open. Each layer is a section, labelled lik
 
 Layers run top to bottom, in recruiter order. Each cake label links to its section.
 
-1. **Projects.** Three featured, then a compact list.
+1. **Projects.** Five featured, then a compact list.
 2. **Experience.** Internship, programmes and club roles.
 3. **Open source.** Merged work, then GitHub activity.
 4. **Research.** How Nidhi models fraud and malware as graphs.
 5. **Awards.** Hackathons, contests and certifications.
 6. **About and contact.** Who she is, what she wants next, links.
 
-**Project pages** live at `/projects/<slug>/` for the three featured projects. Each has: the problem, how it works with a diagram, results, limitations, Nidhi's role, stack and links. Order matters: result and role appear before the long explanation.
+**Project pages** live at `/projects/<slug>/` for the five featured projects. Each has: the problem, how it works with a diagram, results, limitations, Nidhi's role, stack and links. Order matters: result and role appear before the long explanation.
 
 **Résumé** is one click away on every page and opens a PDF.
 
@@ -159,7 +159,26 @@ Proposed, to be replaced with Nidhi's own words:
 - Honest finding: **XGBoost wins**, 0.800 F1 against 0.632. State that the GraphSAGE epoch and threshold were selected on the test set, so its score is optimistic.
 - The current site and résumé describe GraphSAGE embeddings being fed into XGBoost. The repo does not do that. The new site follows the repo.
 
-**Compact list:** GitResume, FoundIt, AEON, UniBuddy, MoodCode. Check every live link before launch; remove dead ones.
+**Quantum Volatility Forecaster**, Bitcoin risk modelling (`moneytosms/qcproj`, team of four).
+- Nidhi reproduced a published one-qubit model, then built and tested two-qubit versions with weekly and monthly memory.
+- Log loss 0.570 against 1.196 for the published model, on 657 unseen days with 20 seeds.
+- State beside it: classical models still did better (0.518 on the same inputs), so there is no quantum advantage. Later versions improved further but were scored after the test period had been seen.
+
+**Sahayi**, smartphone lessons for seniors in Malayalam and English.
+- Offline-first web app with 97 lessons, 121 explained phone symbols and a simulated phone with 21 drills.
+- Every deploy runs unit, browser and accessibility checks. Nidhi's own project.
+- All 97 lessons are still marked as waiting for a native speaker's Malayalam review. State this on the page unless it has been done by launch.
+
+Order: APKSentinel, Quantum Volatility Forecaster, Crypto Graph, Loom, Sahayi. This matches the résumé.
+
+**Compact list**, with Nidhi's part stated for team projects:
+- GitResume: turns public GitHub repos into a cited LaTeX résumé. Own project.
+- Sva: turns a doctor's instructions into a checkable care plan, by voice, in three languages. Team project.
+- Heimdall: approval and rollback control for AI agent releases. Team project.
+- Koode: Malayalam companion app for young people with Down syndrome and autism. Prototype.
+- FoundIt: campus lost and found. Team project.
+
+AEON, UniBuddy and MoodCode are left out as earlier, smaller work. Check every live link before launch; remove dead ones.
 
 ### Experience
 - Full Stack Development Intern, InLighnX Global, May to August 2025.
