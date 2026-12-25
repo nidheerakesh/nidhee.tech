@@ -2,7 +2,9 @@
   "name": "nidhee-tech",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -30,5 +32,8 @@
     "typescript": "5.9.3",
     "unpdf": "^1",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
   }
 }
