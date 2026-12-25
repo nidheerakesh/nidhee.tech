@@ -34,7 +34,7 @@ The page is one tall layer cake, cut open. Each layer is a section, labelled lik
 | Audience | Internship recruiters first | Decided |
 | Scope | Rebuild nidhee.tech, then restyle the GitHub README | Decided |
 | Look | Chocolate cake with strawberry cream, realistic, turning between its two sides | Decided |
-| Why a cake | It stands for Nidhi's hobbies: baking, and dancing, which is why it twirls | Decided |
+| Why a cake | It stands for Nidhi's hobby, baking | Decided |
 | Build | Next.js, exported as static files | Proposed, no objection |
 | First visit | Opens on the sweet side | Proposed |
 

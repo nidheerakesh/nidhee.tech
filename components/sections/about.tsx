@@ -11,7 +11,7 @@ export function About() {
       <h3 className="minor">What I want next</h3>
       <p>{profile.next}</p>
       <h3 className="minor">Education</h3>
-      <p>{education.degree}, {education.place}<br />{education.when}. {education.grade}.</p>
+      <p>{education.degree}, {education.place}<br />{education.when}</p>
       <h3 className="minor">What I work with</h3>
       <dl className="skills">
         {profile.skills.map((s) => <div key={s.name}><dt>{s.name}</dt><dd>{s.items.join(", ")}</dd></div>)}

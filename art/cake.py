@@ -475,7 +475,7 @@ scene.view_settings.look = "Medium High Contrast"
 scene.view_settings.exposure = 0.35
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
-if shot == "turn":  # Half a turn, easing in and out like a dancer's. `out` is a folder.
+if shot == "turn":  # Half a turn on the stand. `out` is a folder.
     for frame in range(FRAMES):
         t = frame / (FRAMES - 1)
         TURNTABLE.rotation_euler.z = math.pi * t
