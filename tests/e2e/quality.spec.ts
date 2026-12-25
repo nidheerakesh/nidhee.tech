@@ -58,11 +58,10 @@ for (const side of SIDES) {
     for (let i = 0; i < 45; i++) {
       await page.keyboard.press("Tab");
       const stop = await page.evaluate(() => {
-        const el = document.activeElement as HTMLElement | SVGAElement;
+        const el = document.activeElement as HTMLElement;
         if (el === document.body) return null;
         const shown = (node: Element | null) => !!node && getComputedStyle(node).outlineStyle !== "none";
-        const ring = shown(el) || shown(el.closest(".entry")) ||
-          (el.matches(".cake-label") && getComputedStyle(el.querySelector("rect")!).stroke !== "none");
+        const ring = shown(el) || shown(el.closest(".entry"));
         return { key: el.getAttribute("href") ?? "switch", ring };
       });
       if (!stop) break;

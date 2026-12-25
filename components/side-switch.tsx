@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { saveSide, type Side } from "@/lib/side";
+import { twirl } from "./twirl";
 
 function storage(): Storage | null {
   try {
@@ -57,9 +58,14 @@ export function SideSwitch() {
     wanted.current = next;
     saveSide(storage(), next);
 
-    const apply = () => keepPlace(() => { root.dataset.side = next; });
+    const apply = () => keepPlace(() => {
+      root.dataset.side = next;
+      dispatchEvent(new Event("sidechange")); // The opening re-measures before the page is held in place.
+    });
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still || !document.startViewTransition) return apply();
+    if (still) return apply();
+    twirl(next);
+    if (!document.startViewTransition) return apply();
 
     cut.current?.skipTransition();
     const transition = document.startViewTransition(apply);

@@ -10,6 +10,13 @@ export const profile = {
     "I study Computer Science with AI and Data Science at IIIT Kottayam. The problems I like best are the ones where the evidence is all connected: accounts passing money along, code calling other code, people whose skills fit together.",
     "I also contribute to quantum software, and I build apps for people most software forgets, mainly in Malayalam.",
   ],
+  why: {
+    short: "I bake and I dance, so my portfolio is a cake that twirls.",
+    long: [
+      "Baking is my hobby. A cake is also a fair picture of how I like to work: built in layers, and measured before it goes in the oven.",
+      "I also dance. That is why the cake twirls when you switch sides. One side is sweet and the other is a developer's terminal, and both are me.",
+    ],
+  },
   next: "An internship in machine learning or security engineering, on a team that measures its work honestly. I want to become an engineer whose detection systems people can question and still trust.",
   education: { place: "IIIT Kottayam", degree: "B.Tech in Computer Science (AI and Data Science)", when: "Aug 2024 to May 2028", grade: "CGPA 8.43 out of 10" },
   skills: [

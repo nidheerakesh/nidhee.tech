@@ -51,3 +51,15 @@ node scripts/check-links.mjs
 The browser tests need Chromium once: `npx playwright install chromium`.
 
 Pushing to `main` deploys the site. The deploy stops if the résumé is missing or has a phone number in it.
+
+## The cake
+
+The cake is a 3D model rendered into pictures, so visitors download no 3D code. To change its colours, layers or toppings, edit `art/cake.py`, then:
+
+```bash
+pip install bpy==5.3.1 numpy pillow
+python art/cake.py cake sweet renders/cake-sweet.png
+python art/export.py renders public/cake
+```
+
+`art/cake.py` lists every shot. Add a number such as `0.25` at the end for a quick draft. If the drips move, it prints a new `ENTRY` to copy into `lib/dive.ts`.

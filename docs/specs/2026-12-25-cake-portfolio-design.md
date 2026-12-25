@@ -33,7 +33,8 @@ The page is one tall layer cake, cut open. Each layer is a section, labelled lik
 | Two sides | One switch changes the whole site | Decided |
 | Audience | Internship recruiters first | Decided |
 | Scope | Rebuild nidhee.tech, then restyle the GitHub README | Decided |
-| Look | Blackberry and cream, Couture menu, Knife cut | Decided |
+| Look | Chocolate cake with strawberry cream, realistic, turning between its two sides | Decided |
+| Why a cake | It stands for Nidhi's hobbies: baking, and dancing, which is why it twirls | Decided |
 | Build | Next.js, exported as static files | Proposed, no objection |
 | First visit | Opens on the sweet side | Proposed |
 
@@ -57,7 +58,8 @@ The page is one tall layer cake, cut open. Each layer is a section, labelled lik
  |                           |       ===========-- awards     |
  |                           |       ===========-- about      |
  +---------------------------+--------------------------------+
- then: cake stays pinned on one side while the layers scroll past
+ then: the camera flies into the cake and the page sinks through its layers,
+       with a mini cake pinned on one side
 ```
 
 Layers run top to bottom, in recruiter order. Each cake label links to its section.
@@ -73,7 +75,7 @@ Layers run top to bottom, in recruiter order. Each cake label links to its secti
 
 **Résumé** is one click away on every page and opens a PDF.
 
-**Phones.** The full cake appears once, in the opening screen. After that, each section opens with its own cake layer as a full-width band, so nothing is pinned over the text.
+**Phones.** The full cake appears once, in the opening screen. After that, each section is a full-width layer, and nothing is pinned over the text.
 
 ## 4. The two sides
 
@@ -110,31 +112,33 @@ Rules:
 | Cake layer A / B / cream | `#8f4a6d` / `#4e1a3d` / `#fffaf6` | `#4d2440` / `#8c1f5c` / `#dcb9ca` |
 | Icing / icing top | `#f3dde4` / `#fff5f6` | `#26121f` / `#3a1c30` |
 
-About 60% ground, 30% second surface, 10% accent. No gradients, glows or glass effects.
+About 60% ground, 30% second surface, 10% accent. No glows or glass effects. Section backgrounds are rendered cake, with a veil of the layer's colour behind text so it keeps AA contrast.
 
 **Type.** Bodoni Moda 600 italic for sweet headlines, only at 32px and above because its thin strokes disappear when small. IBM Plex Sans 400 and 600 for all reading text. IBM Plex Mono 400 and 600 for dark headlines, labels and data. Self-hosted. Body is at least 16px, with lines up to 62 characters.
 
 **Shape.** Thin borders instead of shadows, 4px corners, 8px spacing grid.
 
-**Cake.** Drawn in SVG from the same section list that builds the page, so labels can never drift from content. No 3D library.
+**Cake.** A realistic cake, modelled and rendered ahead of time by `art/cake.py` and shipped as ordinary pictures, so the browser needs no 3D library. Labels come from the same section list that builds the page. The picture has six layers, so adding or removing a section means rendering it again.
 
 ## 6. Motion
 
 | Moment | What happens | Length |
 |---|---|---|
-| Switching sides | A diagonal knife cut crosses the screen and reveals the other side | About 0.9s |
-| Opening | The cake is already visible; its layers part slightly, then settle | About 1.2s, once |
-| Scrolling | The current section's layer slides out of the pinned cake | Follows scroll |
-| Choosing a label | Page moves to the section and that layer slides out | Under 0.6s |
+| Switching sides | The cake makes half a turn. It is sweet on one half and dark on the other, and the page comes round with it into the other side | About 1.2s |
+| Opening | The cake is already visible; it lifts slightly, then settles | About 1.2s, once |
+| Diving in | Scrolling from the opening flies the camera into the top layer, which becomes the page | Follows scroll |
+| Sinking | Each section is a full-width layer with cream dripping over it. Crumb and berries drift at different depths | Follows scroll |
+| Mini cake | On wide screens a small cake follows along. A berry sinks through it and the current layer slides out | Follows scroll |
+| Choosing a label | Page moves to the section and that layer slides out of the mini cake | Browser's smooth scroll |
 | Hover and focus | Small line or border response | 0.15s |
 
 Rules:
 - All content is readable before and during any animation. Nothing waits for a scroll to appear.
 - Normal scrolling is never hijacked.
 - Only position, opacity and clip shape are animated.
-- With reduced motion on, sides swap instantly and the cake is still.
-- The knife cut uses the browser's View Transitions feature. Browsers without it swap instantly.
-- A second press during a cut finishes the first one and then switches.
+- With reduced motion on, sides swap instantly and the cake is still: no dive and no drift.
+- The turn uses the browser's View Transitions feature. Browsers without it swap instantly.
+- A second press during a turn finishes the first one and then switches.
 
 ## 7. Content
 
@@ -208,7 +212,7 @@ Email, GitHub, LinkedIn and Codolio. No phone number anywhere on the site, inclu
 - Next.js App Router with TypeScript in strict mode, Tailwind CSS, and shadcn/ui only where a component is needed. Static export to GitHub Pages; the `nidhee.tech` domain file is kept.
 - Content lives in typed files, separate from components. Adding a project, award or certificate means editing data only.
 - **Live figures** are read at build time from the JSON the profile README repo refreshes daily, and the site rebuilds daily after that. A saved copy is used if the fetch fails, so a failed fetch never breaks the site or shows zeros. Visitors' browsers call no outside APIs.
-- Parts: content data; side switch; cake drawing; page sections; project page; figures loader. The cake knows only the section list, the active section and the side.
+- Parts: content data; side switch; cake pictures; page sections; project page; figures loader. The cake knows only the section list, the active section and the side.
 - With JavaScript off, the sweet side still shows all content and links.
 - Commits and code carry only Nidhi's name. No AI tool is named or credited anywhere.
 

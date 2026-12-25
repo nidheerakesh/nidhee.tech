@@ -65,7 +65,7 @@ test("a stored side is set before the page paints", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { early: string }).early)).toBe("dark");
 });
 
-test("reduced motion swaps without the knife cut", async ({ page }) => {
+test("reduced motion swaps without the turn", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     (window as unknown as { cuts: number }).cuts = 0;
@@ -82,4 +82,31 @@ test("works in browsers without view transitions", async ({ page }) => {
   await page.goto("/");
   await toDark(page).click();
   await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+});
+
+test("the cake turns from its sweet side to its dark side and back", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForResponse((r) => r.url().endsWith("/cake/turn.webp"));
+  await page.waitForTimeout(500);
+  const angle = () => page.locator(".cake-shot").evaluate((el) => (el as HTMLElement).dataset.turning ?? null);
+  await page.mouse.click(...(await toDark(page).boundingBox().then((b) => [b!.x + 20, b!.y + 20] as const)));
+  await expect.poll(angle, { intervals: [30] }).not.toBeNull();
+  await expect.poll(async () => Number(await angle()), { intervals: [30] }).toBeGreaterThan(0.3);
+  await expect.poll(angle, { timeout: 4000 }).toBeNull();
+  await expect(page.locator(".cake-shot img.on-dark").first()).toBeVisible();
+  await expect(page.locator(".cake-shot img.on-sweet").first()).toBeHidden();
+});
+
+test("the twirl button in the opening switches sides too", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Twirl the cake to its other side" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+});
+
+test("reduced motion never turns the cake", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForTimeout(2500);
+  await toDark(page).click();
+  await expect(page.locator(".cake-shot")).not.toHaveAttribute("data-turning");
 });

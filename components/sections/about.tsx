@@ -6,6 +6,8 @@ export function About() {
   return (
     <Layer id="about">
       {profile.about.map((p) => <p key={p}>{p}</p>)}
+      <h3 id="why" className="minor">Why a cake?</h3>
+      {profile.why.long.map((p) => <p key={p}>{p}</p>)}
       <h3 className="minor">What I want next</h3>
       <p>{profile.next}</p>
       <h3 className="minor">Education</h3>

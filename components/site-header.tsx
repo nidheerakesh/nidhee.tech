@@ -18,14 +18,6 @@ export function SiteHeader() {
         <a className="header-resume" href={profile.resume}>Résumé</a>
         <SideSwitch />
       </div>
-      <svg className="piping on-sweet" width="100%" height="12" aria-hidden="true">
-        <defs>
-          <pattern id="piping" width="24" height="12" patternUnits="userSpaceOnUse">
-            <path d="M0 0h24a12 11 0 0 1-24 0Z" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="12" fill="url(#piping)" />
-      </svg>
     </header>
   );
 }

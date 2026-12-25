@@ -40,7 +40,7 @@ for (const width of [390, 1280]) {
       await page.waitForTimeout(1300);
       await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
       expect(Math.abs((await top()) - before)).toBeLessThan(16);
-      await expect(page.locator(".cake-label[aria-current]")).toHaveAttribute("href", `#${id}`);
+      await expect(page.locator(".gauge a[aria-current]")).toHaveAttribute("href", `#${id}`);
     });
   }
 }
@@ -49,7 +49,7 @@ for (const id of ["projects", "research", "awards", "about"]) {
   test(`a tall screen shows the ${id} layer for its link`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 2160 });
     await page.goto(`/#${id}`);
-    await expect(page.locator(".cake-label[aria-current]")).toHaveAttribute("href", `#${id}`);
+    await expect(page.locator(".gauge a[aria-current]")).toHaveAttribute("href", `#${id}`);
   });
 }
 

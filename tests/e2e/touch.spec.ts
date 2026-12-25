@@ -32,7 +32,7 @@ test.describe("on a phone", () => {
 test("a mouse still gets the hover colour", async ({ page }) => {
   await page.goto("/");
   await page.locator("[data-side-switch]").hover();
-  await expect.poll(() => colour(page)).toBe("rgb(140, 31, 92)");
+  await expect.poll(() => colour(page)).toBe("rgb(160, 28, 86)");
 });
 
 for (const selector of ["[data-side-switch]", ".button-main"]) {

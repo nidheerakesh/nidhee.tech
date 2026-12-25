@@ -2,37 +2,49 @@
 
 [data-side="sweet"] {
   color-scheme: light;
-  --ground: #fbf3f5;
-  --surface: #e6c4d3;
-  --ink: #2f1026;
-  --muted: #6b4a60;
-  --accent: #8c1f5c;
+  --ground: #fdf3f3;
+  --surface: #f5dada;
+  --ink: #33170f;
+  --muted: #6f4a42;
+  --accent: #a01c56;
   --on-accent: #ffffff;
-  --layer-a: #8f4a6d;
-  --layer-b: #4e1a3d;
-  --cream: #fffaf6;
-  --icing: #f3dde4;
-  --icing-top: #fff5f6;
-  --line: #d3a9bc;
+  --layer-a: #c08a6c;
+  --layer-b: #34180f;
+  --cream: #fff6f4;
+  --icing-top: #fff6f4;
+  --line: #ddb0ac;
   --font-display: var(--face-bodoni);
 }
 
 [data-side="dark"] {
   color-scheme: dark;
-  --ground: #160d14;
-  --surface: #26121f;
-  --ink: #f5e6ee;
-  --muted: #b99aac;
-  --accent: #f08fc0;
-  --on-accent: #160d14;
-  --layer-a: #4d2440;
-  --layer-b: #8c1f5c;
-  --cream: #dcb9ca;
-  --icing: #26121f;
-  --icing-top: #3a1c30;
-  --line: #4d2f42;
+  --ground: #120c0c;
+  --surface: #211514;
+  --ink: #f8e9e6;
+  --muted: #bfa39d;
+  --accent: #ff8fc0;
+  --on-accent: #1d0d10;
+  --layer-a: #7a4a3c;
+  --layer-b: #2f1714;
+  --cream: #f3c3d6;
+  --icing-top: #4a3230;
+  --line: #4d3532;
   --font-display: var(--face-mono);
 }
+
+/* Each layer of cake carries its own colours, so everything inside it adapts. */
+[data-side="sweet"] :is(.tone-a, .tone-b) { color-scheme: dark; }
+.tone-a, .tone-b { background: var(--ground); color: var(--ink); }
+[data-side="sweet"] { --seam: url(/cake/seam-sweet.webp); --foot: url(/cake/foot-sweet.webp); --mini: url(/cake/gauge-sweet.webp); }
+[data-side="dark"] { --seam: url(/cake/seam-dark.webp); --foot: url(/cake/foot-dark.webp); --mini: url(/cake/gauge-dark.webp); }
+[data-side="sweet"] .tone-a { --sponge: url(/cake/sponge-a-sweet.webp); }
+[data-side="sweet"] .tone-b { --sponge: url(/cake/sponge-b-sweet.webp); }
+[data-side="dark"] .tone-a { --sponge: url(/cake/sponge-a-dark.webp); }
+[data-side="dark"] .tone-b { --sponge: url(/cake/sponge-b-dark.webp); }
+[data-side="sweet"] .tone-a { --ground: #5f3a28; --surface: #6d4632; --ink: #fff1ea; --muted: #edd0c1; --accent: #ffc0d2; --on-accent: #3b1712; --line: #96705a; }
+[data-side="sweet"] .tone-b { --ground: #34180f; --surface: #462419; --ink: #fff1ea; --muted: #dcb9aa; --accent: #ffb0ca; --on-accent: #34180f; --line: #704638; }
+[data-side="dark"] .tone-a { --ground: #1b1110; --surface: #120b0a; --line: #4d3532; }
+[data-side="dark"] .tone-b { --ground: #2f1714; --surface: #1f0f0d; --muted: #d0b0a8; --accent: #ff9dc8; --line: #69453f; }
 
 :root {
   --font-body: var(--face-sans);
@@ -41,6 +53,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  :root { --side: clamp(1rem, 4vw, 3rem); }
   body {
     background: var(--ground);
     color: var(--ink);
@@ -77,13 +90,25 @@
 }
 .switch span::first-letter { text-transform: uppercase; }
 
-/* The knife cut: the new side is revealed along a moving diagonal. */
-@keyframes knife {
-  from { clip-path: polygon(0 0, 0 0, -30% 100%, 0 100%); }
-  to { clip-path: polygon(0 0, 130% 0, 100% 100%, 0 100%); }
-}
-::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: knife 0.9s cubic-bezier(0.65, 0, 0.35, 1) both; mix-blend-mode: normal; }
+/* Switching sides turns the page like the cake: the new side comes round as the old one goes. */
+@keyframes round-from-left { from { clip-path: inset(0 100% 0 0); transform: translateX(-10%); } }
+@keyframes round-from-right { from { clip-path: inset(0 0 0 100%); transform: translateX(10%); } }
+@keyframes round-to-right { to { transform: translateX(10%); } }
+@keyframes round-to-left { to { transform: translateX(-10%); } }
+::view-transition { background: var(--ground); }
+::view-transition-old(root), ::view-transition-new(root) { animation: 1.2s cubic-bezier(0.65, 0, 0.35, 1) both; mix-blend-mode: normal; }
+[data-side="dark"]::view-transition-new(root) { animation-name: round-from-left; }
+[data-side="dark"]::view-transition-old(root) { animation-name: round-to-right; }
+[data-side="sweet"]::view-transition-new(root) { animation-name: round-from-right; }
+[data-side="sweet"]::view-transition-old(root) { animation-name: round-to-left; }
+/* The cake itself stays in front of all that, turning on its stand. */
+.cake-shot[data-turning] { view-transition-name: cake; }
+::view-transition-old(cake) { display: none; }
+::view-transition-new(cake) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(cake) { animation: none; }
+.cake-turn { position: absolute; inset: 0; display: none; background: url(/cake/turn.webp) 0 0 / 700% 400%; }
+[data-turning] .cake-turn { display: block; }
+.cake-shot[data-turning] img { visibility: hidden; }
 
 /* ---- Shared type ---- */
 h1, h2, .entry h3, .wordmark, .page-title { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
@@ -117,10 +142,9 @@ main a:not(.button, .cake-label), .site-footer a {
   align-items: center;
   gap: 0.25rem 1.25rem;
   padding: 0.5rem clamp(1rem, 4vw, 3rem);
-  background: var(--surface);
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
 }
-[data-side="dark"] .site-header-row { background: var(--ground); border-bottom: 1px solid var(--line); }
-.piping { display: block; position: absolute; fill: var(--surface); }
 .wordmark { font-size: 2rem; line-height: 1; margin-right: auto; padding: 0.375rem 0; }
 [data-side="dark"] .wordmark { font-size: 1.125rem; padding: 0.875rem 0; }
 .site-header nav { display: none; }
@@ -133,15 +157,33 @@ main a:not(.button, .cake-label), .site-footer a {
   justify-content: space-between;
   gap: 0.5rem 2rem;
   padding: 2rem clamp(1rem, 4vw, 3rem) 3rem;
-  border-top: 1px solid var(--line);
 }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 
 /* ---- Home ---- */
-.home { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 clamp(1rem, 4vw, 3rem); max-width: 84rem; margin: 0 auto; }
-.hero { padding: 3rem 0 1rem; }
+.scene-frame { position: relative; }
+.hero { padding: 2.5rem var(--side) 1rem; }
+.scene-cake { padding: 0 var(--side); }
+.scene-cover { position: absolute; inset: 0; background: var(--sponge) 50% 0 / 44rem; opacity: 0; pointer-events: none; }
 .statement { font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.5; margin-top: 1.25rem; max-width: 34ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.why { margin-top: 1.5rem; max-width: 40ch; color: var(--muted); }
+.twirl { padding-block: 0.7rem; margin-block: -0.7rem; color: var(--accent); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; cursor: pointer; }
+html:not(:has([data-side-switch])) .twirl { display: none; }
+
+/* The dark side opens in a terminal window. */
+[data-side="dark"] .window { border: 1px solid var(--line); border-radius: 4px; background: #0b0707; padding: 0 1.25rem 1rem; }
+[data-side="dark"] .window .statement { font-family: var(--font-mono); font-size: 1rem; max-width: 46ch; margin-top: 0; }
+[data-side="dark"] .window .why { font-family: var(--font-mono); font-size: 0.9375rem; max-width: 46ch; margin-top: 0; }
+[data-side="dark"] .window .actions { margin-top: 0.5rem; }
+[data-side="dark"] .window h1 { font-size: clamp(min(2rem, 9vw), 4.2vw, 3.5rem); }
+.window-title { margin: 0 -1.25rem; padding: 0.375rem 1.25rem; border-bottom: 1px solid var(--line); color: var(--muted); font-family: var(--font-mono); font-size: 0.8125rem; max-width: none; }
+.prompt { margin-top: 0.875rem; font-family: var(--font-mono); font-size: 0.9375rem; color: var(--accent); }
+.prompt::before { content: "$ "; color: var(--muted); }
+.prompt span { display: inline-block; animation: typing 0.5s steps(14) 0.5s backwards; }
+@keyframes typing { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.cursor { display: inline-block; width: 0.6em; height: 1.1em; vertical-align: text-bottom; background: var(--accent); animation: blink 1.1s steps(1) 12; }
+@keyframes blink { 50% { opacity: 0; } }
 .button {
   display: inline-flex;
   align-items: center;
@@ -156,10 +198,21 @@ main a:not(.button, .cake-label), .site-footer a {
 .button-main { background: var(--accent); color: var(--on-accent); }
 [data-side="dark"] .button { font-family: var(--font-mono); font-size: 0.9375rem; }
 
-.layer-section { padding-bottom: 4.5rem; }
+/* ---- Layers of cake ---- */
+[data-diving] :is(.hero, .cake-label) { pointer-events: none; }
+.layers { position: relative; }
+.slab { position: relative; overflow: clip; }
+.layer-section { position: relative; max-width: 84rem; margin: 0 auto; padding: 8.5rem var(--side) 5rem; }
 .layer-section > p + p { margin-top: 1rem; }
 .layer-section h2 { margin-bottom: 1.5rem; }
-.band { display: block; margin-bottom: 1.75rem; border-radius: 4px; }
+.crumb { position: absolute; inset: -20rem 0; background: var(--sponge) 50% 0 / 44rem; }
+/* A thin veil of the layer's own colour behind the words keeps them easy to read. */
+.crumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ground) 0 68%, transparent 94%); opacity: 0.86; }
+.seam { position: absolute; inset: 0 0 auto; height: 8rem; background: var(--seam) 50% 0 / 50rem 8rem repeat-x; }
+.fruit { position: absolute; inset: 0; pointer-events: none; }
+.fruit div { position: absolute; }
+.fruit img { width: 100%; height: auto; filter: drop-shadow(-0.5rem 1rem 0.75rem rgb(20 0 12 / 0.45)); }
+.cake-foot { position: relative; height: 14.375rem; margin-top: -5rem; background: var(--foot) 50% 0 / 62.5rem 14.375rem repeat-x; mask-image: linear-gradient(transparent, #000 5rem); }
 
 .entry-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
 .dots { flex: 1; min-width: 1.5rem; border-bottom: 2px dotted var(--line); transform: translateY(-0.3em); }
@@ -208,49 +261,80 @@ main a:not(.button, .cake-label), .site-footer a {
 .contact-links a, .contact a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 
 /* ---- The cake ---- */
-.cake { display: block; width: 100%; max-width: 26rem; margin: 0 auto; overflow: visible; }
-.layer-a { fill: var(--layer-a); }
-.layer-b { fill: var(--layer-b); }
-.layer-cream, .layer-top { fill: var(--cream); }
-.layer-top { opacity: 0.92; }
-.icing, .pipe { fill: var(--icing); }
-.icing-top { fill: var(--icing-top); stroke: var(--line); }
-.pipe { stroke: var(--icing-top); stroke-width: 2; }
-.crumb { fill: var(--cream); opacity: 0.3; }
-.berry { fill: var(--layer-b); stroke: var(--icing-top); stroke-width: 0.6; }
-.shine { fill: var(--cream); }
-.leaf { fill: #54734f; }
-.plate { fill: var(--icing-top); stroke: var(--line); }
-.plate-shade { fill: var(--line); }
-.dims path { fill: none; stroke: var(--muted); }
-.layer, .cake-label { transform: translateX(calc(var(--shift, 0) * 28px)); transition: transform 0.25s ease-out; }
-.cake-label text { font-size: 17px; font-weight: 600; fill: var(--ink); }
-[data-side="dark"] .cake-label text { font-family: var(--font-mono); font-size: 15px; font-weight: 400; }
-.leader { stroke: var(--muted); }
-.leader-dot { fill: var(--ground); stroke: var(--ink); stroke-width: 1.5; }
-.cake-label[aria-current] text { fill: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
-.cake-label:focus-visible { outline: none; }
-.cake-label:focus-visible rect { stroke: var(--accent); stroke-width: 2; }
-
-/* On arrival the layers lift apart a little and settle. The cake is visible throughout. */
-@keyframes settle {
-  35% { transform: translateY(calc(var(--i) * -7px)); }
+/* Soft light behind the cake, and the shadow it drops on the table. */
+.scene-frame::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60rem 40rem at 72% 42%, var(--glow), transparent 70%); }
+[data-side="sweet"] { --glow: #ffffff; --shade: rgb(80 35 25 / 0.4); }
+[data-side="dark"] { --glow: #331a1e; --shade: rgb(0 0 0 / 0.7); }
+.hero, .scene-cake { position: relative; }
+.cake { position: relative; width: min(100% - 6.25rem, 21rem); margin-inline: auto 6.25rem; }
+.cake-shot { position: relative; aspect-ratio: 6 / 7; animation: settle 1.2s cubic-bezier(0.3, 0, 0.2, 1) 0.15s; }
+.cake-shot::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: 3%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, var(--shade), transparent); }
+.cake-shot img[data-src] { display: none; }
+.cake-shot img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cake-label {
+  position: absolute; display: flex; align-items: center; min-height: 2.75rem; translate: 0 -50%; padding-left: min(4.25rem, 14vw);
+  font-size: 0.9375rem; font-weight: 600; white-space: nowrap; opacity: var(--labels, 1);
 }
-.part { animation: settle 1.2s cubic-bezier(0.3, 0, 0.2, 1) 0.15s; }
+.cake-label::before { content: ""; position: absolute; left: 0; width: min(3.75rem, 12vw); height: 1px; background: var(--muted); }
+.cake-label::after { content: ""; position: absolute; left: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--cream); border: 1px solid var(--ink); }
+[data-side="dark"] .cake-label { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; }
+
+@keyframes settle {
+  35% { transform: translateY(-10px); }
+}
+
+/* ---- The mini cake ---- */
+.gauge { display: none; }
+
+/* The opening is one screen tall and stays put while the camera flies in. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 640px) {
+  .scene { height: 260svh; margin-bottom: -90svh; }
+  .scene[data-flat] { height: auto; margin-bottom: 0; }
+  .scene:not([data-flat]) .scene-frame { position: sticky; top: 4rem; height: calc(100svh - 4rem); overflow: clip; }
+  .scene-cake { transform-origin: 0 0; }
+}
 
 @media (min-width: 900px) {
   .site-header nav { display: flex; gap: 0.25rem; }
-  .home { grid-template-columns: minmax(0, 1fr) min(27rem, 36vw); column-gap: clamp(2.5rem, 7vw, 7vw); }
-  .hero { min-height: calc(100svh - 5rem); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 2rem 0 4rem; }
-  .cake-column { grid-column: 2; grid-row: 1 / span 2; }
-  .stage { position: sticky; top: 4rem; height: calc(100svh - 4rem); display: flex; align-items: center; }
-  .cake { max-height: calc(100svh - 7rem); }
-  .band { display: none; }
-  .layer-section { padding-bottom: 7rem; }
+  .scene-frame { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; max-width: 84rem; min-height: calc(100svh - 4rem); margin: 0 auto; }
+  .scene:not([data-flat]) .scene-frame { max-width: none; padding: 0 max(0px, calc(50vw - 42rem)); }
+  .cake { width: min(100% - 6rem, 30rem, (100svh - 7rem) * 6 / 7); margin-inline: auto 6rem; }
+  .layer-section { padding-block: 10rem 8rem; padding-right: max(var(--side), 32vw); }
   .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .gauge {
+    display: block; position: fixed; z-index: 5; right: max(var(--side), calc(50vw - 42rem)); top: 50%;
+    width: 6.5rem; translate: 0 -46%; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+  }
+  .gauge[data-shown] { opacity: 1; visibility: visible; }
+  .gauge ol { filter: brightness(1.3) drop-shadow(0 0 1px #fff1ea) drop-shadow(0 0.5rem 1rem rgb(20 0 12 / 0.6)); }
+  .gauge a {
+    display: block; position: relative; height: 44px; background: var(--mini) 50% calc(var(--i) * -44px - 4.5px) / 273px 273px;
+    transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .gauge a[aria-current] { transform: translateX(-1.5rem); }
+  .gauge a > span {
+    position: absolute; right: calc(100% + 0.625rem); top: 50%; translate: 0 -50%; padding: 0.125rem 0.625rem; border-radius: 4px;
+    background: #fffaf6; color: #2f1026; font-weight: 600; font-size: 0.875rem; white-space: nowrap; opacity: 0; transition: opacity 0.15s;
+  }
+  [data-side="dark"] .gauge a > span { font-family: var(--font-mono); font-size: 0.8125rem; }
+  .gauge a:is([aria-current], :focus-visible) > span { opacity: 1; }
+  .gauge-board { height: 8px; margin: 0 -0.875rem; background: linear-gradient(var(--icing-top), var(--line)); border-radius: 2px 2px 6px 6px; box-shadow: 0 0.5rem 1rem rgb(20 0 12 / 0.35); }
+  .gauge-berry { position: absolute; left: 50%; top: -1.25rem; width: 2.5rem; margin-left: -1.25rem; pointer-events: none; filter: drop-shadow(0 3px 4px rgb(20 0 12 / 0.5)); }
+  .gauge-depth { font-family: var(--font-mono); font-size: 0.8125rem; text-align: center; margin-top: 0.75rem; padding: 0.125rem 0; background: #fffaf6; color: #2f1026; border-radius: 4px; }
 }
 @media (max-width: 899px) {
-  .layers { margin-top: 3rem; }
+  /* No side margin on phones, so one berry sits beside the heading and the rest stay out of the text. */
+  .fruit div { left: auto !important; right: 1.25rem; top: 7.5rem !important; width: 4.5rem !important; }
+  .fruit div + div { display: none; }
+  .crumb::after { background: var(--ground); }
+  /* The terminal and the cake share one phone screen, so the window keeps only what it needs. */
+  .hero .prompt:nth-of-type(n + 5) { display: none; }
+  [data-side="dark"] .window { padding: 0 1rem 0.75rem; }
+  .window-title { margin-inline: -1rem; padding-inline: 1rem; }
+  [data-side="dark"] .window :is(.why, .statement) { font-size: 0.875rem; line-height: 1.5; }
+  [data-side="dark"] .window .why { margin-top: 1rem; }
+  [data-side="dark"] .hero { padding-top: 1.25rem; }
 }
 @media (max-width: 479px) {
   .site-header-row { gap: 0.25rem 0.5rem; }
@@ -264,17 +348,19 @@ main a:not(.button, .cake-label), .site-footer a {
   .switch:hover { background: var(--accent); color: var(--on-accent); }
   main a:not(.button, .cake-label):hover, .site-footer a:hover { text-decoration-thickness: 2px; }
   .site-header nav a:hover, .header-resume:hover, .wordmark:hover { color: var(--accent); }
+  .twirl:hover { text-decoration-thickness: 2px; }
   .button:hover { background: var(--accent); color: var(--on-accent); }
   .button-main:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
   .entry:hover h3 a { color: var(--accent); }
   .entry:hover .dots { border-color: var(--accent); }
-  .cake-label:hover text { fill: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
+  .gauge a:hover > span { opacity: 1; }
+  .cake-label:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
 }
 :is(.switch, .button):active { transform: scale(0.97); }
 
 @media (prefers-reduced-motion: reduce) {
-  .part { animation: none; }
-  .layer, .cake-label, .switch, .button { transition: none; }
+  .cake-shot, .prompt span, .cursor { animation: none; }
+  .switch, .button, .gauge, .gauge a { transition: none; }
   :is(.switch, .button):active { transform: none; }
 }
 
