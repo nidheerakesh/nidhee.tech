@@ -173,6 +173,8 @@ Lead with the 6 merged pull requests in five established quantum projects: Cirq,
 
 ### Awards
 - Winner, Girlathon 4.0, GDG MACE, 2026.
+- Finalist, India Runs on Voice Hackathon, Scaler x Wispr Flow, 2026.
+- Finalist, AlgoUtsav, NIT Rourkela (competitive programming). Edition to be confirmed.
 - Finalist, Bank of India FinShield Hackathon, IIT Hyderabad, 2025.
 - Finalist, Beach Hack Season 7.
 - Finalist, Shaastra CTF 2026, IIT Madras.
