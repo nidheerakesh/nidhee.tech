@@ -27,7 +27,7 @@ export function Doodle({ name, className = "", style }: { name: DoodleName; clas
   return (
     <svg className={`doodle ${className}`} viewBox="0 0 64 64" aria-hidden="true" style={style}>
       {fill && <path className="doodle-fill" d={fill} />}
-      {line.map((d) => <path key={d} className="doodle-line" d={d} pathLength={1} />)}
+      {line.map((d) => <path key={d} className={d.includes("h.1") ? "doodle-dots" : "doodle-line"} d={d} pathLength={d.includes("h.1") ? undefined : 1} />)}
     </svg>
   );
 }
@@ -37,7 +37,7 @@ export type Placed = readonly [DoodleName, number, number, number, number, "pink
 
 export function Doodles({ items, className }: { items: readonly Placed[]; className: string }) {
   return (
-    <div className={`doodles on-sweet ${className}`} aria-hidden="true">
+    <div className={`doodles ${className}`} aria-hidden="true">
       {items.map(([name, x, y, size, tilt, colour]) => (
         <Doodle key={name + x + y} name={name} className={colour} style={{ left: `${x}%`, top: `${y}%`, width: `${size}rem`, rotate: `${tilt}deg` }} />
       ))}

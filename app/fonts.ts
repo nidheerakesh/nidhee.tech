@@ -26,3 +26,17 @@ export const mono = localFont({
   preload: false,
   fallback: ["ui-monospace", "monospace"],
 });
+
+export const brush = localFont({
+  src: "../node_modules/@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--face-brush",
+  fallback: ["cursive"],
+});
+
+export const hand = localFont({
+  src: "../node_modules/@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--face-hand",
+  fallback: ["cursive"],
+});

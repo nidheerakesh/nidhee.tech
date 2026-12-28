@@ -12,7 +12,7 @@ for (const gap of [100, 300, 600]) {
     await page.mouse.click(x, y);
     await page.waitForTimeout(gap);
     await page.mouse.click(x, y);
-    await page.waitForTimeout(1300);
+    await page.waitForTimeout(1600);
     await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
   });
 }
@@ -37,10 +37,10 @@ for (const width of [390, 1280]) {
       const before = await top();
       // A raw mouse click: locator.click() scrolls the page itself when a button is sticky.
       await page.mouse.click(...(await centre(page, "[data-side-switch]")));
-      await page.waitForTimeout(1300);
+      await page.waitForTimeout(1600);
       await expect(page.locator("html")).toHaveAttribute("data-side", "sweet");
       expect(Math.abs((await top()) - before)).toBeLessThan(16);
-      await expect(page.locator(".gauge a[aria-current]")).toHaveAttribute("href", `#${id}`);
+      await expect(page.locator(".tabs a[aria-current]")).toHaveAttribute("href", `#${id}`);
     });
   }
 }
@@ -49,7 +49,7 @@ for (const id of ["projects", "research", "awards", "about"]) {
   test(`a tall screen shows the ${id} layer for its link`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 2160 });
     await page.goto(`/#${id}`);
-    await expect(page.locator(".gauge a[aria-current]")).toHaveAttribute("href", `#${id}`);
+    await expect(page.locator(".tabs a[aria-current]")).toHaveAttribute("href", `#${id}`);
   });
 }
 
@@ -67,7 +67,7 @@ test("big text on a laptop leaves room to read", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   await page.addStyleTag({ content: "html{font-size:200%!important}" });
-  expect((await page.locator(".layers").boundingBox())!.width).toBeGreaterThan(500);
+  expect((await page.locator("#projects .sheet-in").boundingBox())!.width).toBeGreaterThan(500);
 });
 
 test("the missing page says so in its title", async ({ page }) => {

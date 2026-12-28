@@ -1,5 +1,7 @@
 # nidhee.tech: the cake cross-section portfolio
 
+> **Look replaced on 2026-12-28.** The 3D cake, the terminal and the dive are gone. The dark side (the default) is drawn in whitener on black paper, with an evidence graph on the cover and no cake. The light side is a cut-paper scrapbook with the cake on its cover. Changing sides rips one page off the other, and scrolling rips off the cover. The content, order, facts and accessibility rules below still hold; the visual sections do not.
+
 Design spec, 25 December 2026. Status: waiting for Nidhi's approval. Nothing is built yet.
 
 Lines marked **Decided** were chosen by Nidhi. Lines marked **Proposed** are the writer's call and can be changed.

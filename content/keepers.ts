@@ -1,30 +1,36 @@
+import type { ArtName } from "@/components/art";
 import type { Placed } from "@/components/doodles";
 import type { SectionId } from "./types";
 
-/** Who keeps each layer company on the sweet side: a plush toy, what it says when squeezed, and drawings piped in icing. */
-export const keepers: Record<SectionId, { plush: string; says: string; doodles: readonly Placed[] }> = {
+interface Toy { name: ArtName; called: string; says: string; side?: "sweet" | "dark" }
+
+/** Who keeps each page company: a toy, what it says when squeezed, and a few drawings beside the heading. */
+export const keepers: Record<SectionId, { toys: Toy[]; doodles: readonly Placed[] }> = {
   projects: {
-    plush: "bear", says: "0.958 F1 on malware. Grr. I checked it twice.",
-    doodles: [["bug", 76, 9, 6, -10, "pink"], ["graph", 88, 19, 6.5, 8, "lilac"], ["heart", 73, 29, 4, -14, "pink"], ["laptop", 85, 42, 6.5, -6, "mint"], ["star", 74, 54, 4.5, 12, "butter"], ["lock", 88, 66, 5.5, 8, "lilac"], ["loop", 75, 77, 5.5, 0, "pink"]],
+    toys: [{ name: "bear", called: "bear", says: "0.958 F1 on malware. Grr. I checked it twice." }],
+    doodles: [["bug", 6, 26, 5, -10, "pink"], ["star", 42, 2, 3.5, 12, "butter"], ["laptop", 68, 40, 5.5, -6, "mint"]],
   },
   experience: {
-    plush: "bunny", says: "She ran operations for two clubs. I only run from foxes.",
-    doodles: [["boba", 77, 14, 6.5, 10, "pink"], ["plane", 88, 32, 6, -6, "lilac"], ["sparkle", 73, 47, 4, 0, "butter"]],
+    toys: [{ name: "bunny", called: "bunny", says: "Operations for two clubs. I only run from foxes." }],
+    doodles: [["boba", 10, 20, 5.5, 10, "pink"], ["sparkle", 44, 4, 3.5, 0, "butter"], ["plane", 68, 36, 5.5, -6, "lilac"]],
   },
   "open-source": {
-    plush: "octopus", says: "6 merged pull requests, 8 arms. We make a good team.",
-    doodles: [["braces", 77, 10, 6.5, -8, "lilac"], ["branch", 89, 27, 5.5, 10, "mint"], ["atom", 74, 42, 6.5, 6, "pink"], ["heart", 87, 57, 4, 14, "pink"]],
+    toys: [{ name: "octopus", called: "octopus", says: "6 merged pull requests, 8 arms. We make a good team." }],
+    doodles: [["braces", 6, 24, 5.5, -8, "lilac"], ["heart", 42, 4, 3, 14, "pink"], ["branch", 70, 30, 5, 10, "mint"]],
   },
   research: {
-    plush: "cat", says: "The simple model won, and she said so. Respect.",
-    doodles: [["atom", 77, 13, 7, -8, "lilac"], ["key", 88, 33, 5.5, 12, "butter"], ["graph", 73, 48, 5.5, -6, "mint"]],
+    toys: [{ name: "cat", called: "cat", says: "The simple model won, and the page says so. Respect." }],
+    doodles: [["atom", 8, 18, 6, -8, "lilac"], ["key", 44, 46, 4.5, 12, "butter"], ["graph", 72, 14, 5, -6, "mint"]],
   },
   awards: {
-    plush: "star", says: "Girlathon 4.0 winner! I was there in spirit.",
-    doodles: [["trophy", 77, 12, 7, 8, "butter"], ["sparkle", 90, 30, 4.5, 0, "pink"], ["flower", 74, 46, 5.5, -10, "pink"]],
+    toys: [{ name: "star", called: "star", says: "Girlathon 4.0 winner! I was there in spirit." }],
+    doodles: [["trophy", 6, 16, 6, -8, "butter"], ["sparkle", 46, 6, 3.5, 0, "pink"], ["flower", 70, 34, 5, 10, "pink"]],
   },
   about: {
-    plush: "strawberry", says: "She bakes for fun. I am a little nervous.",
-    doodles: [["cat", 76, 9, 6.5, -8, "pink"], ["whisk", 89, 25, 6, 10, "butter"], ["bow", 73, 39, 5, -12, "pink"], ["flower", 87, 54, 5.5, 8, "lilac"]],
+    toys: [
+      { name: "strawberry", called: "strawberry", says: "There is baking going on. I am a little nervous.", side: "sweet" },
+      { name: "duck", called: "rubber duck", says: "Quack. Explain it to me line by line.", side: "dark" },
+    ],
+    doodles: [["flower", 8, 18, 5.5, -8, "butter"], ["bow", 42, 2, 4, 10, "pink"], ["cat", 70, 32, 5, 8, "lilac"]],
   },
 };

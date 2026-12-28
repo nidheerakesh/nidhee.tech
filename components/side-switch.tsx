@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { saveSide, type Side } from "@/lib/side";
-import { twirl } from "./twirl";
+import { FIBRE, SHADOW, kept, lift, strip } from "@/lib/tear";
 
 function storage(): Storage | null {
   try {
@@ -24,6 +24,23 @@ function keepPlace(change: () => void) {
   change();
   const after = anchor?.getBoundingClientRect().top ?? 0;
   scrollBy({ top: after - before, behavior: "instant" });
+}
+
+const TEAR_MS = 1250;
+
+/** Rips the old side off the new one. The browser holds a picture of the old side, so only that is cut. */
+function tear() {
+  const w = innerWidth, h = innerHeight;
+  const steps = Array.from({ length: 13 }, (_, i) => i / 12);
+  const play = (part: string, cut: (t: number) => string) => document.documentElement.animate(
+    { clipPath: steps.map(cut), transform: steps.map((t) => lift(w, t)) },
+    { duration: TEAR_MS, easing: "cubic-bezier(0.55, 0.05, 0.35, 1)", fill: "both", pseudoElement: `::view-transition-${part}` },
+  );
+  return [
+    play("old(root)", (t) => kept(w, h, t)),
+    play("new(shade)", (t) => strip(w, h, t, 0, SHADOW)),
+    play("new(fibre)", (t) => strip(w, h, t, -1, FIBRE)),
+  ];
 }
 
 /**
@@ -64,19 +81,27 @@ export function SideSwitch() {
     });
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (still) return apply();
-    twirl(next);
     if (!document.startViewTransition) return apply();
 
     cut.current?.skipTransition();
-    const transition = document.startViewTransition(apply);
+    const transition = document.startViewTransition(() => {
+      root.toggleAttribute("data-tearing", true);
+      apply();
+    });
     cut.current = transition;
-    transition.ready.catch(() => {}); // Rejects when a later press skips this cut.
+    let cuts: Animation[] = [];
+    transition.ready.then(() => { cuts = tear(); }, () => {}); // Rejects when a later press skips this cut.
     transition.finished.finally(() => {
-      if (cut.current === transition) cut.current = null;
+      for (const animation of cuts) animation.cancel();
+      if (cut.current !== transition) return;
+      cut.current = null;
+      root.removeAttribute("data-tearing");
     });
   }
 
   return (
+    <>
+    <i className="torn shade" /><i className="torn fibre" />
     <button type="button" className="switch" data-side-switch onClick={flip}>
       <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
         <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -85,5 +110,6 @@ export function SideSwitch() {
       <span className="on-sweet"><span className="sr-only">Switch to </span>dark side</span>
       <span className="on-dark"><span className="sr-only">Switch to </span>sweet side</span>
     </button>
+    </>
   );
 }

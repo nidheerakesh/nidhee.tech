@@ -1,16 +1,21 @@
 import Link from "next/link";
+import { Doodle, type DoodleName } from "@/components/doodles";
 import { projects } from "@/content/projects";
 import { Layer } from "./layer";
+
+const STICKERS: Record<string, readonly [DoodleName, string]> = {
+  apksentinel: ["bug", "pink"], "quantum-volatility": ["atom", "lilac"], "crypto-graph": ["graph", "mint"], loom: ["branch", "butter"], sahayi: ["heart", "pink"],
+};
 
 export function Projects() {
   return (
     <Layer id="projects">
       <ol className="menu">
         {projects.filter((p) => p.featured).map((p) => (
-          <li key={p.slug} className="entry">
+          <li key={p.slug} className="entry card">
+            {STICKERS[p.slug] && <Doodle name={STICKERS[p.slug]![0]} className={`sticker ${STICKERS[p.slug]![1]}`} />}
             <div className="entry-line">
               <h3><Link href={`/projects/${p.slug}/`}>{p.title}</Link></h3>
-              <span className="dots" aria-hidden="true" />
               <p className="entry-result">{p.headline}</p>
             </div>
             <div className="entry-sub">

@@ -32,9 +32,9 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   test(`first screen at ${viewport.width}px has the résumé, projects and cake`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    await expect(page.locator(".hero").getByRole("link", { name: "Résumé" })).toBeInViewport({ ratio: 0.99 });
-    await expect(page.locator(".hero").getByRole("link", { name: "See my projects" })).toBeInViewport({ ratio: 0.99 });
-    await expect(page.locator(".cake")).toBeInViewport({ ratio: 0.3 });
+    await expect(page.locator(".cover").getByRole("link", { name: "Résumé" })).toBeInViewport({ ratio: 0.99 });
+    await expect(page.locator(".cover").getByRole("link", { name: "See my projects" })).toBeInViewport({ ratio: 0.99 });
+    await expect(page.locator(".cake")).toBeInViewport({ ratio: 0.25 });
   });
 }
 
@@ -43,16 +43,16 @@ test("empty certifications are not mentioned", async ({ page }) => {
   await expect(page.locator("main")).not.toContainText(/certification/i);
 });
 
-test("a direct link lands on its section with the matching layer out", async ({ page }) => {
+test("a direct link lands on its section and marks its tab", async ({ page }) => {
   await page.goto("/#open-source");
   await expect(page.locator("#open-source h2")).toBeInViewport();
-  await expect(page.locator('.gauge a[href="#open-source"]')).toHaveAttribute("aria-current", "true");
-  await expect(page.locator(".gauge a[aria-current]")).toHaveCount(1);
+  await expect(page.locator('.tabs a[href="#open-source"]')).toHaveAttribute("aria-current", "true");
+  await expect(page.locator(".tabs a[aria-current]")).toHaveCount(1);
 });
 
 test("choosing a label goes to its section", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Awards", exact: true }).last().click();
+  await page.getByRole("link", { name: "Awards", exact: true }).first().click();
   await expect(page.locator("#awards h2")).toBeInViewport();
 });
 
@@ -60,7 +60,6 @@ test("nothing waits for a scroll to become visible", async ({ page }) => {
   await page.goto("/");
   const hidden = await page.evaluate(() =>
     [...document.querySelectorAll("main h2, main h3, main p, main li")].filter((el) => {
-      if (el.closest(".gauge")) return false; // The mini cake repeats the labels on the big one, so it waits its turn.
       for (let node: Element | null = el; node; node = node.parentElement) {
         const style = getComputedStyle(node);
         if (style.opacity !== "1" || style.visibility !== "visible" || style.clipPath !== "none") return true;
@@ -76,7 +75,7 @@ test.describe("without JavaScript", () => {
     await page.goto("/");
     await expect(page.locator("main h2")).toHaveCount(6);
     for (const h of await page.locator("main h2").all()) await expect(h).toBeVisible();
-    await expect(page.locator(".hero").getByRole("link", { name: "Résumé" })).toBeVisible();
+    await expect(page.locator(".cover").getByRole("link", { name: "Résumé" })).toBeVisible();
     await expect(page.locator("[data-side-switch]")).toBeHidden();
   });
 });

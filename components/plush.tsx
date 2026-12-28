@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-/** A plush toy that keeps you company down the section. Squeeze it and it says something. */
-export function Plush({ name, says }: { name: string; says: string }) {
+/** A toy that keeps you company on the page. Squeeze it and it says something. */
+export function Plush({ name, says, side = "", children }: { name: string; says: string; side?: string; children: ReactNode }) {
   const [squeezes, setSqueezes] = useState(0);
   const [talking, setTalking] = useState(false);
   useEffect(() => {
@@ -13,13 +13,11 @@ export function Plush({ name, says }: { name: string; says: string }) {
     return () => clearTimeout(quiet);
   }, [squeezes]);
   return (
-    <div className="plush on-sweet">
-      <div className="plush-seat">
-        <p className="plush-says" role="status">{talking && <span key={squeezes}>{says}</span>}</p>
-        <button type="button" aria-label={`Squeeze the plush ${name}`} onClick={() => setSqueezes((n) => n + 1)}>
-          <img key={squeezes} className={squeezes ? "squeezed" : undefined} src={`/cake/plush-${name}.webp`} alt="" width={520} height={520} loading="lazy" decoding="async" />
-        </button>
-      </div>
+    <div className={`plush ${side}`}>
+      <p className="plush-says" role="status">{talking && <span key={squeezes}>{says}</span>}</p>
+      <button type="button" aria-label={`Squeeze the ${name}`} onClick={() => setSqueezes((n) => n + 1)}>
+        <span key={squeezes} className={squeezes ? "squeezed" : undefined}>{children}</span>
+      </button>
     </div>
   );
 }

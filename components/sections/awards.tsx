@@ -1,4 +1,5 @@
 import { awards, certifications } from "@/content/awards";
+import { Doodle } from "@/components/doodles";
 import { Layer } from "./layer";
 
 const groups = ["Hackathons", "Contests and programmes"] as const;
@@ -12,6 +13,7 @@ export function Awards() {
           <ul className="rows awards">
             {awards.filter((a) => a.group === group).map((a) => (
               <li key={a.event} data-won={a.result === "Winner" || undefined}>
+                {a.result === "Winner" && <Doodle name="trophy" className="butter sticker" />}
                 <div className="entry-line">
                   <p className="row-title">{a.event}</p>
                   <span className="dots" aria-hidden="true" />

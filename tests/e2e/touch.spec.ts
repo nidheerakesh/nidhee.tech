@@ -15,7 +15,7 @@ test.describe("on a phone", () => {
     await page.goto("/");
     await page.locator("[data-side-switch]").tap();
     await expect(page.locator("html")).toHaveAttribute("data-side", "sweet");
-    await page.waitForTimeout(1300);
+    await page.waitForTimeout(1600);
     expect(await colour(page)).toBe("rgba(0, 0, 0, 0)");
   });
 
@@ -32,7 +32,7 @@ test.describe("on a phone", () => {
 test("a mouse still gets the hover colour", async ({ page }) => {
   await page.goto("/");
   await page.locator("[data-side-switch]").hover();
-  await expect.poll(() => colour(page)).toBe("rgb(255, 143, 192)");
+  await expect.poll(() => colour(page)).toBe("rgb(255, 156, 203)");
 });
 
 for (const selector of ["[data-side-switch]", ".button-main"]) {

@@ -1,7 +1,6 @@
-import { Cake } from "@/components/cake";
-import { Dive } from "@/components/dive";
+import { Art } from "@/components/art";
 import { EasterEggs } from "@/components/easter-eggs";
-import { Gauge } from "@/components/filling";
+import { Rip } from "@/components/rip";
 import { About } from "@/components/sections/about";
 import { Awards } from "@/components/sections/awards";
 import { Experience } from "@/components/sections/experience";
@@ -10,6 +9,7 @@ import { OpenSource } from "@/components/sections/open-source";
 import { Projects } from "@/components/sections/projects";
 import { Research } from "@/components/sections/research";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { Tabs } from "@/components/tabs";
 import { sections } from "@/content/sections";
 import { loadFigures } from "@/lib/figures";
 
@@ -19,32 +19,28 @@ export default async function Home() {
     <>
       <SiteHeader />
       <main className="home">
-        <div className="scene">
-          <div className="scene-frame">
-            <Hero />
-            <div className="scene-cake"><Cake sections={sections} /></div>
-            <canvas className="scene-film" aria-hidden="true" />
-            <div className="scene-cover tone-a" aria-hidden="true" />
-          </div>
-        </div>
-        <div className="layers">
-          <Projects />
-          <Experience />
-          <OpenSource figures={figures} />
-          <Research />
-          <Awards />
-          <About />
-          <div className="cake-end">
-            <div className="cake-foot" aria-hidden="true" />
-            <div className="shelf on-sweet" aria-hidden="true">
-              {["bear", "octopus", "bunny", "star", "cat", "strawberry"].map((name) => (
-                <img key={name} src={`/cake/plush-${name}.webp`} alt="" width={520} height={520} loading="lazy" decoding="async" />
-              ))}
+        <div className="first">
+          <div className="scene">
+            <div className="scene-frame">
+              <Hero />
+              <div className="edge shade" aria-hidden="true" />
+              <div className="edge fibre" aria-hidden="true" />
             </div>
           </div>
+          <Projects />
         </div>
-        <Gauge sections={sections} />
-        <Dive />
+        <Experience />
+        <OpenSource figures={figures} />
+        <Research />
+        <Awards />
+        <About />
+        <div className="shelf" aria-hidden="true">
+          {(["bear", "octopus", "bunny", "star", "cat"] as const).map((name) => <Art key={name} name={name} rim />)}
+          <span className="on-sweet"><Art name="strawberry" rim /></span>
+          <span className="on-dark"><Art name="duck" rim /></span>
+        </div>
+        <Tabs sections={sections} />
+        <Rip />
         <EasterEggs />
       </main>
       <SiteFooter />

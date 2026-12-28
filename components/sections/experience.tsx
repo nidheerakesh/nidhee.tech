@@ -4,7 +4,7 @@ import { Layer } from "./layer";
 export function Experience() {
   return (
     <Layer id="experience">
-      <ul className="rows">
+      <ul className="rows roles">
         {experience.map((role) => (
           <li key={role.place}>
             <div className="entry-line">

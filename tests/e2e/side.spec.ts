@@ -84,47 +84,32 @@ test("works in browsers without view transitions", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-side", "sweet");
 });
 
-test("the cake turns from its dark side to its sweet side and back", async ({ page }) => {
+test("switching rips the old side off, then leaves nothing behind", async ({ page }) => {
   await page.goto("/");
-  await page.waitForResponse((r) => /\/cake\/turn(-small)?\.reel$/.test(r.url()));
-  await page.waitForTimeout(500);
-  const angle = () => page.locator(".cake-shot").evaluate((el) => (el as HTMLElement).dataset.turning ?? null);
-  await page.mouse.click(...(await toSweet(page).boundingBox().then((b) => [b!.x + 20, b!.y + 20] as const)));
-  await expect.poll(angle, { intervals: [30] }).not.toBeNull();
-  await expect.poll(async () => Number(await angle()), { intervals: [30] }).toBeGreaterThan(0.3);
-  await expect.poll(angle, { timeout: 4000 }).toBeNull();
-  await expect(page.locator(".cake-shot img.on-sweet").first()).toBeVisible();
-  await expect(page.locator(".cake-shot img.on-dark").first()).toBeHidden();
-});
-
-test("the twirl button in the opening switches sides too", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Twirl the cake to its other side" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-side", "sweet");
-});
-
-test("reduced motion never turns the cake", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page.waitForTimeout(2500);
   await toSweet(page).click();
-  await expect(page.locator(".cake-shot")).not.toHaveAttribute("data-turning");
+  const cuts = () => page.evaluate(() => document.getAnimations().map((a) => (a.effect as KeyframeEffect).pseudoElement).filter((p) => p?.startsWith("::view-transition")));
+  await expect.poll(cuts, { intervals: [20] }).toEqual(expect.arrayContaining(["::view-transition-old(root)", "::view-transition-new(fibre)"]));
+  await expect.poll(cuts, { timeout: 4000 }).toEqual([]);
+  await expect(page.locator("html")).not.toHaveAttribute("data-tearing");
+  await expect(page.locator(".torn").first()).toBeHidden();
 });
 
-test("the doll beside the cake wears the outfit of the side", async ({ page }) => {
+test("the button on the cover tears to the other side too", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".doll .on-dark")).toBeVisible();
-  await expect(page.locator(".doll .on-sweet")).toBeHidden();
-  await page.locator("[data-side-switch]").click();
+  await page.getByRole("button", { name: "Tear the page to its other side" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-side", "sweet");
-  await expect(page.locator(".cake-shot")).not.toHaveAttribute("data-turning");
-  await expect(page.locator(".doll .on-sweet")).toBeVisible();
-  await expect(page.locator(".doll .on-dark")).toBeHidden();
-  // She never covers the words or the buttons.
-  const clear = await page.evaluate(() => {
-    const box = (e: Element) => e.getBoundingClientRect();
-    const doll = box(document.querySelector(".doll")!);
-    return [...document.querySelectorAll(".hero .window, .cake-label")].map(box).every((b) => b.right <= doll.left || b.left >= doll.right || b.bottom <= doll.top || b.top >= doll.bottom);
-  });
-  expect(clear).toBe(true);
 });
+
+for (const width of [1280, 768, 390, 320]) {
+  test(`the doll never covers the words at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const clear = await page.evaluate(() => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const doll = box(document.querySelector(".doll")!);
+      return [...document.querySelectorAll(".note, .why, .cake-label")].map(box).every((b) => b.right <= doll.left || b.left >= doll.right || b.bottom <= doll.top || b.top >= doll.bottom);
+    });
+    expect(clear).toBe(true);
+  });
+}
