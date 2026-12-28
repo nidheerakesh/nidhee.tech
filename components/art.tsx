@@ -29,12 +29,8 @@ const scribble = (x: number, y: number, w: number, h: number, n: number) =>
 
 /** Shapes that belong to one side only. */
 const only = (side: "sweet" | "dark", shapes: Shape[]) => shapes.map(([kind, d]): Shape => [`${kind} ${side}`, d]);
-/** The dark cover: an evidence graph, with one node for each page of the book. Same box as the cake, so they swap places. */
-export const NODES = [[150, 50], [400, 168], [140, 250], [430, 345], [280, 455], [450, 570]] as const;
-const link = (a: number, b: number, bend: number) => {
-  const [x1, y1] = NODES[a]!, [x2, y2] = NODES[b]!;
-  return `M${x1} ${y1}Q${(x1 + x2) / 2 + bend} ${(y1 + y2) / 2 - bend} ${x2} ${y2}`;
-};
+/** The dark cover: a laptop with one line on its screen for each page of the book. It shares a box with the cake, so they swap places. */
+export const SCREEN = { x: 252, top: 194, step: 62 };
 
 const TOP = 236, STEP = 61;
 const layers = Array.from({ length: 6 }, (_, i): Shape[] => {
@@ -62,17 +58,20 @@ const ART: Record<string, { box: readonly [number, number]; shapes: readonly Sha
       ["cut hot", "M301 42c-15-11-9-23 2-38 9 14 15 26-2 38Z"],
     ],
   },
-  evidence: {
+  laptop: {
     box: [600, 700],
     shapes: [
-      ["pen", link(0, 1, 9)], ["pen", link(0, 2, -7)], ["pen", link(1, 2, 8)], ["pen", link(1, 3, 10)], ["pen", link(2, 4, -9)], ["pen", link(3, 4, 7)], ["pen", link(3, 5, 10)], ["pen", link(4, 5, -8)],
-      ["pen hotline", "M400 168Q452 122 512 52M150 50Q330 20 512 52"],
-      ["shade", "M400 168L300 62M430 345L548 292M450 570L560 640M280 455L236 556"],
-      ...[[300, 62], [548, 292], [560, 640], [236, 556]].map(([x, y]): Shape => ["cut", oval(x!, y!, 11)]),
-      ...NODES.map(([x, y], i): Shape => [i % 2 ? "cut" : "cut solid", oval(x, y, 23, 22)]),
-      ...NODES.filter((_, i) => i % 2).map(([x, y]): Shape => ["cut solid", oval(x, y, 8)]),
-      ["pen lens", oval(516, 54, 62, 60)], ["pen lens", "M558 99L590 134M562 95L596 129"],
-      ["cut hot", oval(514, 58, 19, 23)], ["pen hotline", "M514 40v38M496 50l-13-8M494 60h-15M497 70l-12 9M532 50l13-8M534 60h15M531 70l12 9M507 36l-7-11M521 36l7-11"],
+      ["pen faint", "M262 78Q258 58 276 42M440 72Q438 54 442 42M640 78Q652 58 638 40"],
+      ["pen hotline", "M277 34c-15-13-11-27 0-20 11-9 20 7 0 20Z"],
+      ["cut solid", "M442 2Q444 17 459 19 444 21 442 36 440 21 425 19 440 17 442 2Z"],
+      ["pen", "M625 13l-12 9 12 9M646 13l12 9-12 9"],
+      ["cut thick", "M185 92Q440 78 694 94 704 330 692 566 440 578 190 564 176 330 185 92Z"],
+      ["pen", "M212 118Q440 107 668 120 677 330 666 536 440 546 215 534 205 330 212 118ZM214 164L667 165"],
+      ["pen hotline", oval(236, 142, 6)], ["cut solid", oval(260, 142, 6)], ["cut solid", oval(284, 142, 6)],
+      ...Array.from({ length: 6 }, (_, i): Shape => [i ? "pen" : "pen hotline", `M228 ${SCREEN.top - 10 + i * SCREEN.step}l13 10-13 10`]),
+      ...[110, 62, 128, 80, 102, 50].map((w, i): Shape => ["pen faint", `M516 ${SCREEN.top + i * SCREEN.step}h${w}`]),
+      ["cut thick", "M190 566L692 568 748 672Q440 688 140 670Z"],
+      ["pen", "M202 592L682 594M188 614L696 616M174 636L710 638M376 657L518 658"],
     ],
   },
   doll: {
@@ -184,7 +183,7 @@ const ART: Record<string, { box: readonly [number, number]; shapes: readonly Sha
   berry: { box: [70, 90], shapes: berry(35, 46, "rose") },
   plum: { box: [70, 90], shapes: berry(35, 46, "plum") },
 };
-export type ArtName = "cake" | "evidence" | "doll" | "bear" | "bunny" | "octopus" | "cat" | "star" | "strawberry" | "duck" | "berry" | "plum";
+export type ArtName = "cake" | "laptop" | "doll" | "bear" | "bunny" | "octopus" | "cat" | "star" | "strawberry" | "duck" | "berry" | "plum";
 
 const Shapes = ({ of }: { of: readonly Shape[] }) => of.map(([kind, d], i) => <path key={i} className={kind} d={d} pathLength={1} style={{ "--n": i } as React.CSSProperties} />);
 

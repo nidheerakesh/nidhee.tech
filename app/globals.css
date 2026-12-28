@@ -183,7 +183,8 @@ html:not(:has([data-side-switch])) .tear { display: none; }
   .art .solid { fill: var(--ink); }
   .art .hair { stroke-width: 6; }
   .art .white { fill: var(--ink); stroke: var(--ground); }
-  .art .lens { stroke-width: 9; }
+  .art .thick { stroke-width: 8; }
+  .art .faint { opacity: 0.5; }
   .art-bunny :is(.pen, .eye) { stroke: var(--ground) !important; }
   .art-bunny .eye { fill: var(--ground) !important; }
   .art-bunny .pink { fill: var(--accent) !important; stroke: none !important; }
@@ -201,8 +202,8 @@ html:not(:has([data-side-switch])) .tear { display: none; }
 .cake-label { left: var(--sweet-x); top: var(--sweet-y); position: absolute; display: flex; align-items: center; gap: 0.25rem; min-height: 2.25rem; translate: 0 -50%; font-family: var(--font-hand); font-size: min(1.1875rem, 5.3vw); line-height: 1; white-space: nowrap; }
 .cake-label svg { width: min(1.75rem, 7.5vw); fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .cake-label:hover { color: var(--accent); }
-[data-side="dark"] .cake-label { left: var(--dark-x); top: var(--dark-y); padding: 0 0.375rem; min-height: 1.5rem; background: var(--ground); border-radius: 6px; }
-[data-side="dark"] .cake-label::after { content: ""; position: absolute; inset: -0.625rem 0 -0.625rem -3rem; }
+[data-side="dark"] .cake-label { left: var(--dark-x); top: var(--dark-y); padding: 0 0.375rem; min-height: 1.5rem; }
+[data-side="dark"] .cake-label::after { content: ""; position: absolute; inset: -0.625rem 0 -0.625rem -2rem; }
 [data-side="dark"] .cake-label svg { display: none; }
 .doll { position: absolute; left: max(-2.5rem, -11vw); bottom: -2%; width: 38%; transform-origin: 50% 100%; cursor: pointer; }
 .doll .art { filter: none; }

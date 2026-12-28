@@ -56,7 +56,7 @@ Pushing to `main` deploys the site. The deploy stops if the résumé is missing 
 
 Everything is drawn in code; there are no image files to edit apart from the paper textures.
 
-- **Pictures** (cake, graph, doll, toys): `components/art.tsx`. Each is drawn once. `app/globals.css` cuts it from paper on one side and outlines it in whitener on the other.
+- **Pictures** (cake, laptop, doll, toys): `components/art.tsx`. Each is drawn once. `app/globals.css` cuts it from paper on one side and outlines it in whitener on the other.
 - **Small doodles:** `components/doodles.tsx`. `content/keepers.ts` says which toy and doodles sit on which page, and what the toy says.
 - **The rip:** `lib/tear.ts` works out the edge. `components/side-switch.tsx` uses it to change sides and `components/rip.tsx` to take the cover off.
 - **Paper textures:** `public/paper`, made by `node scripts/paper.mjs`.

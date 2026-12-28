@@ -1,4 +1,4 @@
-import { Art, LAYER, NODES } from "@/components/art";
+import { Art, LAYER, SCREEN } from "@/components/art";
 import { Doodles } from "@/components/doodles";
 import { TearButton } from "@/components/rip";
 import { SideText } from "@/components/side-text";
@@ -31,11 +31,11 @@ export function Hero() {
         </div>
         <div className="cake">
           <Art name="cake" className="big sweet" />
-          <Art name="evidence" className="big dark" />
+          <Art name="laptop" className="big dark" />
           {sections.map((s, i) => (
             <a key={s.id} href={`#${s.id}`} className="cake-label" aria-label={s.label} style={{
               "--sweet-x": `${LAYER.x * 100}%`, "--sweet-y": `${(LAYER.top + i * LAYER.step) * 100}%`,
-              "--dark-x": `${(NODES[i]![0] + 32) / 6}%`, "--dark-y": `${NODES[i]![1] / 7}%`,
+              "--dark-x": `${SCREEN.x / 6}%`, "--dark-y": `${(SCREEN.top + i * SCREEN.step) / 7}%`,
             } as React.CSSProperties}>
               <svg viewBox="0 0 60 20" aria-hidden="true"><path d={i % 2 ? "M58 12C40 4 24 5 4 11M12 4 3 11l10 6" : "M58 8C42 15 22 16 4 10M13 3 3 10l9 7"} pathLength={1} /></svg>
               <span>{s.label}</span>

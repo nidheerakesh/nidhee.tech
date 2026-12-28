@@ -84,7 +84,7 @@ test("five pokes make the doll dizzy, and she recovers", async ({ page }) => {
 test("the dark side has no cake, and typing bug rains bugs", async ({ page }) => {
   await open(page, "dark");
   await expect(page.locator(".art-cake")).toBeHidden();
-  await expect(page.locator(".art-evidence")).toBeVisible();
+  await expect(page.locator(".art-laptop")).toBeVisible();
   expect((await page.locator("main").innerText()).toLowerCase()).not.toMatch(/cake|bak(e|ing)/);
   await page.keyboard.type("cake");
   await expect(page.locator(".toy-rain")).toHaveCount(0);
