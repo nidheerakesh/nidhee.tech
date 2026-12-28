@@ -6,13 +6,18 @@ const FRUIT = [["raspberry", 74, 14, 6.5, 0.1], ["blackberry", 80, 52, 9, 0.24],
 export function Fruit({ seed }: { seed: number }) {
   return (
     <div className="fruit" aria-hidden="true">
-      {FRUIT.map(([kind, x, y, size, rate], i) => (
-        <div key={x} data-drift={rate} style={{ left: `${x + ((seed * 5 + i * 3) % 7)}%`, top: `${(y + seed * 7) % 88}%`, width: `${size}rem` }}>
-          {[["on-sweet", kind], ["on-dark", "keycap"]].map(([side, picture]) => (
+      {FRUIT.map(([kind, x, y, size, rate], i) => {
+        const top = (y + seed * 7) % 88;
+        // On the sweet side the plush toy has the top of the layer to itself.
+        const pictures = top < 35 ? [["on-dark", "keycap"]] : [["on-sweet", kind], ["on-dark", "keycap"]];
+        return (
+        <div key={x} data-drift={rate} style={{ left: `${x + ((seed * 5 + i * 3) % 7)}%`, top: `${top}%`, width: `${size}rem` }}>
+          {pictures.map(([side, picture]) => (
             <img key={side} className={side} src={`/cake/${picture}.webp`} alt="" width={420} height={420} loading="lazy" decoding="async" style={{ rotate: `${(seed * 47 + i * 70) % 60 - 30}deg` }} />
           ))}
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

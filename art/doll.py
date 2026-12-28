@@ -15,7 +15,7 @@ Q = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
 # The materials, berries, cream and lights are the cake's own.
 sys.argv = ["cake.py", "cake", "dark" if who == "programmer" else "sweet", OUT, str(Q)]
 cake = (Path(__file__).parent / "cake.py").read_text()
-exec(cake[: cake.index("samples, size = 32")])
+exec(cake[: cake.index("samples, size = ")])
 from skimage.measure import marching_cubes
 
 V = np.array

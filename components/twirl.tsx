@@ -61,7 +61,7 @@ export function twirl(to: Side): boolean {
 export function TwirlButton() {
   return (
     <button type="button" className="twirl" onPointerEnter={loadTwirl} onFocus={loadTwirl} onClick={() => document.querySelector<HTMLButtonElement>("[data-side-switch]")?.click()}>
-      <SideText sweet="Twirl the cake" dark="./twirl --back" plain="Twirl the cake to its other side" />
+      <SideText sweet="Twirl the cake" dark="./twirl --sweet" plain="Twirl the cake to its other side" />
     </button>
   );
 }

@@ -1,5 +1,6 @@
 import { Cake } from "@/components/cake";
 import { Dive } from "@/components/dive";
+import { EasterEggs } from "@/components/easter-eggs";
 import { Gauge } from "@/components/filling";
 import { About } from "@/components/sections/about";
 import { Awards } from "@/components/sections/awards";
@@ -33,10 +34,18 @@ export default async function Home() {
           <Research />
           <Awards />
           <About />
-          <div className="cake-foot" aria-hidden="true" />
+          <div className="cake-end">
+            <div className="cake-foot" aria-hidden="true" />
+            <div className="shelf on-sweet" aria-hidden="true">
+              {["bear", "octopus", "bunny", "star", "cat", "strawberry"].map((name) => (
+                <img key={name} src={`/cake/plush-${name}.webp`} alt="" width={520} height={520} loading="lazy" decoding="async" />
+              ))}
+            </div>
+          </div>
         </div>
         <Gauge sections={sections} />
         <Dive />
+        <EasterEggs />
       </main>
       <SiteFooter />
     </>

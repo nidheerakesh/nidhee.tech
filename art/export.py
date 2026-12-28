@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageChops
 
 source, target = map(Path, sys.argv[1:3])
-WIDTHS = {"cake": 1200, "near": 1100, "close": 1500, "gauge": 416, "sponge-a": 1024, "sponge-b": 1024, "seam": 1600, "base": 2000, "raspberry": 420, "blackberry": 420, "keycap": 420}
+WIDTHS = {"cake": 1440, "near": 1100, "close": 1500, "gauge": 416, "sponge-a": 1024, "sponge-b": 1024, "seam": 1600, "base": 2000, "raspberry": 420, "blackberry": 420, "keycap": 420}
 QUALITY = {"sponge-a": 62, "sponge-b": 62, "close": 70, "near": 74}
 
 for shot, target_width in WIDTHS.items():
@@ -40,7 +40,7 @@ for shot, target_width in WIDTHS.items():
         name = {"base": "foot"}.get(shot, shot)
         name = name if shot.endswith("berry") or shot == "keycap" else f"{name}-{side}"
         if shot == "cake":  # Phones get a lighter copy.
-            picture.resize((560, 653), Image.LANCZOS).save(target / f"{name}-small.webp", quality=76, method=6)
+            picture.resize((820, 957), Image.LANCZOS).save(target / f"{name}-small.webp", quality=76, method=6)
         picture.save(target / f"{name}.webp", quality=QUALITY.get(shot, 82), method=6)
 
 
@@ -49,6 +49,16 @@ for who in ("baker", "programmer"):  # Trimmed to the doll, both on the same siz
     file = source / f"doll-{who}.png"
     if file.exists():
         Image.open(file).crop((90, 40, 610, 920)).resize((390, 660), Image.LANCZOS).save(target / f"doll-{who}.webp", quality=84, method=6)
+
+
+for toy in ("bear", "bunny", "octopus", "cat", "star", "strawberry"):  # The same crop for all, so they sit on one line.
+    file = source / f"plush-{toy}.png"
+    if file.exists():
+        picture = Image.open(file).convert("RGBA")
+        left, _, right, bottom = picture.getchannel("A").point(lambda v: 255 * (v > 20)).getbbox()
+        side, bottom = round(picture.width * 0.79), bottom + round(picture.width * 0.012)
+        left = (left + right - side) // 2
+        picture.crop((left, bottom - side, left + side, bottom)).resize((520, 520), Image.LANCZOS).save(target / f"plush-{toy}.webp", quality=86, method=6)
 
 
 def reel(name, folder, small, quality, small_quality, light=None):
@@ -83,9 +93,9 @@ def middle(picture):
     """Phones only see the middle of the wide shot: the same 6 by 7 as the still."""
     width = picture.height * 6 / 7
     left = (picture.width - width) / 2
-    return picture.resize((540, 630), Image.LANCZOS, (left, 0, left + width, picture.height))
+    return picture.resize((900, 1050), Image.LANCZOS, (left, 0, left + width, picture.height))
 
 
-reel("turn", source / "turn-sweet", lambda p: p.resize((420, 490), Image.LANCZOS), 60, 44)
+reel("turn", source / "turn-sweet", lambda p: p.resize((720, 840), Image.LANCZOS), 62, 50)
 for side in ("sweet", "dark"):
-    reel(f"slice-{side}", source / f"slice-{side}", middle, 56, 42, brighten if side == "dark" else None)
+    reel(f"slice-{side}", source / f"slice-{side}", middle, 58, 46, brighten if side == "dark" else None)

@@ -12,11 +12,11 @@ test("reads a stored side", () => {
   expect(readSide(holding("sweet"))).toBe("sweet");
 });
 
-test("anything else means sweet", () => {
-  expect(readSide(holding(null))).toBe("sweet");
-  expect(readSide(holding("pink"))).toBe("sweet");
-  expect(readSide(null)).toBe("sweet");
-  expect(readSide(blocked)).toBe("sweet");
+test("anything else means dark", () => {
+  expect(readSide(holding(null))).toBe("dark");
+  expect(readSide(holding("pink"))).toBe("dark");
+  expect(readSide(null)).toBe("dark");
+  expect(readSide(blocked)).toBe("dark");
 });
 
 test("saving never throws", () => {

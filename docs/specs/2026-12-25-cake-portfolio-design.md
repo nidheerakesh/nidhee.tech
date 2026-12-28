@@ -128,6 +128,9 @@ About 60% ground, 30% second surface, 10% accent. No glows or glass effects. Sec
 | Opening | The cake is already visible; it lifts slightly, then settles | About 1.2s, once |
 | The doll | A small doll of Nidhi stands in front of the stand: a baker on the sweet side, a programmer on the dark side. She hops twice when the page opens, spins as the cake turns and comes round in the other outfit. She fades out with the labels when the dive starts. Decoration only, so screen readers skip her; still with reduced motion | About 1.4s hello, then with the twirl |
 | Diving in | A knife cuts the cake, a slice comes out, and the camera goes in through the gap to the top layer, which becomes the page. Scrolling back closes it. On the dark side one server slides out instead, and the camera goes in through the bay to a circuit board | Follows scroll |
+| Default side | The page opens on the dark side, and remembers a change | None |
+| Plush toys and drawings | On the sweet side each layer has a plush toy, which squishes and talks when squeezed, and drawings piped in icing that draw themselves as they come into view. The toys line up on the plate at the end. Finished drawings and no squish with reduced motion | Follows scroll |
+| Easter eggs | Typing `cake` (sweet) rains berries, typing `sudo bake` (dark) bakes a text cake, five pokes make the doll dizzy, and the console says hello | Up to 5s |
 | Sinking | Each section is a full-width layer with cream dripping over it. Crumb and berries drift at different depths | Follows scroll |
 | Mini cake | On wide screens a small cake follows along. A berry sinks through it and the current layer slides out | Follows scroll |
 | Choosing a label | Page moves to the section and that layer slides out of the mini cake | Browser's smooth scroll |

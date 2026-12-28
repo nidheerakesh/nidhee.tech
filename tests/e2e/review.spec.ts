@@ -13,7 +13,7 @@ for (const gap of [100, 300, 600]) {
     await page.waitForTimeout(gap);
     await page.mouse.click(x, y);
     await page.waitForTimeout(1300);
-    await expect(page.locator("html")).toHaveAttribute("data-side", "sweet");
+    await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
   });
 }
 
@@ -38,7 +38,7 @@ for (const width of [390, 1280]) {
       // A raw mouse click: locator.click() scrolls the page itself when a button is sticky.
       await page.mouse.click(...(await centre(page, "[data-side-switch]")));
       await page.waitForTimeout(1300);
-      await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+      await expect(page.locator("html")).toHaveAttribute("data-side", "sweet");
       expect(Math.abs((await top()) - before)).toBeLessThan(16);
       await expect(page.locator(".gauge a[aria-current]")).toHaveAttribute("href", `#${id}`);
     });

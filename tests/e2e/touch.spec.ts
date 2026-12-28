@@ -14,7 +14,7 @@ test.describe("on a phone", () => {
   test("a tapped switch does not stay filled in", async ({ page }) => {
     await page.goto("/");
     await page.locator("[data-side-switch]").tap();
-    await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+    await expect(page.locator("html")).toHaveAttribute("data-side", "sweet");
     await page.waitForTimeout(1300);
     expect(await colour(page)).toBe("rgba(0, 0, 0, 0)");
   });
@@ -32,7 +32,7 @@ test.describe("on a phone", () => {
 test("a mouse still gets the hover colour", async ({ page }) => {
   await page.goto("/");
   await page.locator("[data-side-switch]").hover();
-  await expect.poll(() => colour(page)).toBe("rgb(160, 28, 86)");
+  await expect.poll(() => colour(page)).toBe("rgb(255, 143, 192)");
 });
 
 for (const selector of ["[data-side-switch]", ".button-main"]) {

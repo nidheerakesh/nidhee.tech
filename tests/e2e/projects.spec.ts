@@ -21,8 +21,8 @@ for (const [slug, facts] of Object.entries(PAGES)) {
 
     await expect(page.locator("figure svg[role=img]")).toHaveCount(1);
     await expect(page.getByRole("banner").getByRole("link", { name: "Résumé" })).toBeVisible();
-    await page.getByRole("button", { name: "Switch to dark side" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+    await page.getByRole("button", { name: "Switch to sweet side" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-side", "sweet");
   });
 }
 

@@ -107,6 +107,8 @@ def ring(name, a, x, y, z, material, shade=None):
 
 
 HIDING = []  # Toppings on the half that turns into servers. They shrink away as the machines come out.
+LEAVING = []  # The other toppings. They go last, while they are at the back: the dark side has no fruit.
+TAILS = []  # The back half of each machine, which closes over what is left of the cake.
 RIMS = {}  # The outline of each band where it is cut, so the cut faces meet it exactly.
 
 
@@ -253,6 +255,7 @@ def leaf(at, size, turn, lift):
     z = lift * np.sin(u * 1.9) + 0.32 * np.abs(v) * half - 0.03 * np.exp(-(v / 0.1) ** 2) + veins * (1 - np.abs(v))
     obj = grid("leaf", x, y, z, LEAF)
     obj.location, obj.scale, obj.rotation_euler = at, (size,) * 3, (0, 0, turn)
+    return obj
 
 
 def dollop(at, size, seed):
@@ -320,6 +323,8 @@ def toppings():
             rosette.parent = berry.parent = SLICE
         if math.sin(t) > 0.1:
             HIDING.extend((rosette, berry))
+        else:
+            LEAVING.extend((rosette, berry))
     pile = [(0, 0, 0.1), (0.24, 0.06, 0.1), (-0.22, 0.1, 0.1), (0.08, -0.25, 0.1), (-0.17, -0.2, 0.1), (0.1, 0.26, 0.1), (-0.05, 0.02, 0.3), (0.17, -0.09, 0.28), (-0.2, -0.05, 0.27), (0.3, -0.24, 0.09), (-0.38, -0.08, 0.09)]
     for k, (x, y, z) in enumerate(pile):
         berry = raspberry((x, y, top + z), 0.13, BLACK if k in (1, 4, 6, 10) else RED, 80 + k, k in (1, 4, 6, 10))
@@ -327,8 +332,10 @@ def toppings():
             berry.parent = SLICE
         if y > 0.05:
             HIDING.append(berry)
+        else:
+            LEAVING.append(berry)
     for x, y, turn in ((0.2, -0.36, -0.7), (-0.33, -0.28, 3.7), (0.02, 0.1, 1.2), (-0.1, -0.05, 2.6)):
-        leaf((x, y, top + (0.05 if y < -0.2 else 0.36)), 0.3, turn, 0.3)
+        LEAVING.append(leaf((x, y, top + (0.05 if y < -0.2 else 0.36)), 0.3, turn, 0.3))
 
 
 def cut_faces():
@@ -564,6 +571,10 @@ def build_servers(cables=True):
             return block(at, half, mat, holder, bevel)
 
         add((0, DEEP / 2 + 0.02, z), (WIDE, DEEP / 2 - 0.02, TALL / 2 - 0.012), paint["shell"], 0.02)
+        tail = block((0, -DEEP / 2, z), (WIDE, DEEP / 2 + 0.04, TALL / 2 - 0.012), paint["shell"], bevel=0.02)
+        TAILS.append(tail)
+        if k < LAYERS - 1:
+            TAILS.append(block((0, -DEEP / 2, TALL * (k + 1)), (WIDE - 0.03, DEEP / 2 + 0.02, 0.012), paint["pink"]))
         add((0, DEEP + 0.002, z), (WIDE - 0.05, 0.006, TALL / 2 - 0.035), paint["face"], 0.004)
         kind = ("drives", "ports", "vents", "ports", "drives", "vents")[k]
         if kind == "drives":
@@ -612,12 +623,29 @@ def grow(t):
         flat = 0.62 + 0.38 * u
         unit.scale = (flat, flat, 0.96 + 0.04 * min(1, u))
         unit.hide_render = t <= 0
-    for topping in HIDING:
-        if "full" not in topping:
-            topping["full"] = topping.scale[0]
-        left = max(0.0, 1 - t * 2.2)
-        topping.scale = (topping["full"] * left,) * 3
-        topping.hide_render = left <= 0
+    shrink(HIDING, 1 - t * 2.2)
+    for obj in bpy.data.objects:  # The icing settles a little, so the machines cover it.
+        if obj.name.startswith("pool"):
+            obj.location.z = -0.05 * min(1, max(0, t * 3))
+
+
+def shrink(things, left):
+    for thing in things:
+        if "full" not in thing:
+            thing["full"] = list(thing.scale)
+        thing.scale = [v * min(max(left, 0), 1) for v in thing["full"]]
+        thing.hide_render = left <= 0
+
+
+def close_over(t):
+    """The machines reach back over the last of the cake."""
+    u = min(1, max(0, t))
+    u = u * u * (3 - 2 * u)
+    for tail in TAILS:
+        tail.scale[1] = max(u, 0.001)
+        tail.location.y = 0.04 * (1 - u)
+        tail.hide_render = u <= 0
+    shrink(LEAVING, 1 - t * 1.6)
 
 
 def bay(paint):
@@ -758,17 +786,16 @@ def entry_point():
     return math.cos(a), math.sin(a), TOP - 0.19
 
 
-samples, size = 32, (1200, 1400)
+samples, size = 80, (1600, 1867)
 if TURNING:
     zoom = {"near": 2.5, "close": 6}.get(shot, 1)
     if side == "sweet" or shot == "turn":
         build_cake(fine=zoom > 1)
-    else:  # Only the toppings of the cake behind the machines can be seen.
-        toppings()
     plate()
     if side == "dark" or shot == "turn":
         PAINT = build_servers()
         grow(1)
+        close_over(1)
     if shot == "slice" and side == "dark":
         bay(PAINT)
         for obj in list(bpy.context.collection.objects):  # The strip of light under the machine stays behind.
@@ -800,9 +827,9 @@ if TURNING:
         if shot == "close":
             size = (1500, 1750)
     if shot == "turn":
-        samples, size = 24, (760, 887)
+        samples, size = 24, (1020, 1190)
     if shot == "slice":  # Same view as the still, only wider, so the first frame lands exactly on it.
-        samples, size = 14, (1280, 800)
+        samples, size = 14, (1920, 1200)
         data.sensor_fit, data.sensor_height, data.clip_start = "VERTICAL", 36, 0.01
         KNIFE = knife() if side == "sweet" else None
 elif shot == "gauge":
@@ -963,6 +990,7 @@ def turn_to(t):
     TURNTABLE.rotation_euler.z = math.pi * (u**3 * (u * (6 * u - 15) + 10)) - swing
     studio(u * u * (3 - 2 * u))
     grow((t - 0.16) / 0.42)
+    close_over((t - 0.50) / 0.26)
 
 
 def slide_to(t):

@@ -20,12 +20,12 @@ test("both sides hold the same facts and links", async ({ page }) => {
     return { text, links: [...document.querySelectorAll("a")].filter((a) => a.getClientRects().length).map((a) => a.href) };
   });
   await page.goto("/");
-  const sweet = await facts();
-  await page.getByRole("button", { name: "Switch to dark side" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+  const dark = await facts();
+  await page.getByRole("button", { name: "Switch to sweet side" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-side", "sweet");
   await page.waitForTimeout(1000);
-  expect(await facts()).toEqual(sweet);
-  expect(sweet.text.length).toBeGreaterThan(100);
+  expect(await facts()).toEqual(dark);
+  expect(dark.text.length).toBeGreaterThan(100);
 });
 
 for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {

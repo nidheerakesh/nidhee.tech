@@ -1,3 +1,4 @@
+import { Doodles } from "@/components/doodles";
 import { SideText } from "@/components/side-text";
 import { TwirlButton } from "@/components/twirl";
 import { profile } from "@/content/profile";
@@ -14,6 +15,7 @@ export function Hero() {
         <p className="window-title on-dark" aria-hidden="true">nidhi@nidhee.tech: ~</p>
         <Prompt>whoami</Prompt>
         <h1 id="name">{profile.name}</h1>
+        <Doodles className="hero-doodles" items={[["bow", 72, 2, 4, 12, "pink"], ["flower", 88, 30, 3.25, -8, "butter"], ["braces", 78, 58, 3.75, 8, "lilac"]]} />
         <Prompt>cat now.txt</Prompt>
         <p className="statement">{profile.statement}</p>
         <Prompt>ls</Prompt>
