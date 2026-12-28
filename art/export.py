@@ -93,9 +93,9 @@ def middle(picture):
     """Phones only see the middle of the wide shot: the same 6 by 7 as the still."""
     width = picture.height * 6 / 7
     left = (picture.width - width) / 2
-    return picture.resize((900, 1050), Image.LANCZOS, (left, 0, left + width, picture.height))
+    return picture.resize((780, 910), Image.LANCZOS, (left, 0, left + width, picture.height))
 
 
-reel("turn", source / "turn-sweet", lambda p: p.resize((720, 840), Image.LANCZOS), 62, 50)
+reel("turn", source / "turn-sweet", lambda p: p.resize((600, 700), Image.LANCZOS), 62, 48)
 for side in ("sweet", "dark"):
-    reel(f"slice-{side}", source / f"slice-{side}", middle, 58, 46, brighten if side == "dark" else None)
+    reel(f"slice-{side}", source / f"slice-{side}", middle, 58, 44, brighten if side == "dark" else None)
