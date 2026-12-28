@@ -124,9 +124,9 @@ About 60% ground, 30% second surface, 10% accent. No glows or glass effects. Sec
 
 | Moment | What happens | Length |
 |---|---|---|
-| Switching sides | The cake makes half a turn. It is sweet on one half and dark on the other, and the page comes round with it into the other side | About 1.3s |
+| Switching sides | The cake makes half a turn. As its back comes round, six servers push out of it one after another, one for each layer, and the page comes round with it into the other side | About 1.3s |
 | Opening | The cake is already visible; it lifts slightly, then settles | About 1.2s, once |
-| Diving in | A knife cuts the cake, a slice comes out, and the camera goes in through the gap to the top layer, which becomes the page. Scrolling back closes it | Follows scroll |
+| Diving in | A knife cuts the cake, a slice comes out, and the camera goes in through the gap to the top layer, which becomes the page. Scrolling back closes it. On the dark side one server slides out instead, and the camera goes in through the bay to a circuit board | Follows scroll |
 | Sinking | Each section is a full-width layer with cream dripping over it. Crumb and berries drift at different depths | Follows scroll |
 | Mini cake | On wide screens a small cake follows along. A berry sinks through it and the current layer slides out | Follows scroll |
 | Choosing a label | Page moves to the section and that layer slides out of the mini cake | Browser's smooth scroll |
