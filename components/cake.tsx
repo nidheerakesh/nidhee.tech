@@ -1,15 +1,19 @@
 import type { Section } from "@/content/types";
 import { ENTRY, SHOTS } from "@/lib/dive";
 
-// Where each layer meets its label, as a share of the picture. Six layers, top to bottom.
-const EDGE = { x: 0.79, top: 0.294, step: 0.0886 };
+// Where each layer, and the machine it turns into, meets its label, as a share of the picture. Six of each, top to bottom.
+const EDGE = { sweet: { x: 0.79, top: 0.294, step: 0.0886 }, dark: { x: 0.85, top: 0.3167, step: 0.0963 } };
 
 const percent = (n: number) => `${(n * 100).toFixed(3)}%`;
+
+/** Both places for one label. The stylesheet picks the one for the current side. */
+const spots = (i: number) =>
+  Object.fromEntries(Object.entries(EDGE).flatMap(([side, { x, top, step }]) => [[`--${side}-x`, percent(x)], [`--${side}-y`, percent(top + i * step)]])) as React.CSSProperties;
 
 /** The rendered cake, with a tighter picture inside each one so it stays sharp as the camera flies in. */
 export function Cake({ sections }: { sections: Section[] }) {
   return (
-    <div className="cake" role="group" aria-label="Layer cake. Each layer links to a section.">
+    <div className="cake" role="group" aria-label="A layer cake that turns into a stack of servers. Each layer links to a section.">
       <div className="cake-shot" aria-hidden="true">
         {(["sweet", "dark"] as const).map((side) =>
           SHOTS.map(([name, zoom]) => (
@@ -32,7 +36,7 @@ export function Cake({ sections }: { sections: Section[] }) {
         <canvas className="cake-turn" />
       </div>
       {sections.map((section, i) => (
-        <a key={section.id} className="cake-label" href={`#${section.id}`} aria-label={section.label} style={{ left: percent(EDGE.x), top: percent(EDGE.top + i * EDGE.step) }}>
+        <a key={section.id} className="cake-label" href={`#${section.id}`} aria-label={section.label} style={spots(i)}>
           <span className="on-sweet">{section.label}</span>
           <span className="on-dark">{section.id}/</span>
         </a>

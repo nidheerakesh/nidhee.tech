@@ -1,10 +1,10 @@
-"""Models and renders the cake with Blender's Python module.
+"""Models and renders the cake, and the server stack it turns into, with Blender's Python module.
 
     pip install bpy==5.3.1 numpy pillow
     python art/cake.py <shot> <side> <output.png> [quality] [frames]
 
 `turn` and `slice` are moving shots: their output is a folder, and `frames` picks some of them, as start:stop:step.
-Shots: cake, near, close, turn, slice, gauge, sponge-a, sponge-b, seam, base, raspberry, blackberry
+Shots: cake, near, close, turn, slice, gauge, sponge-a, sponge-b, seam, base, raspberry, blackberry, keycap
 Sides: sweet, dark
 """
 import math
@@ -106,6 +106,7 @@ def ring(name, a, x, y, z, material, shade=None):
         obj.parent = holder
 
 
+HIDING = []  # Toppings on the half that turns into servers. They shrink away as the machines come out.
 RIMS = {}  # The outline of each band where it is cut, so the cut faces meet it exactly.
 
 
@@ -290,15 +291,19 @@ def build_cake(topping=True, fine=False):
     if shot == "slice":  # A core just under the surface, for the same reason as the backing in cut_faces.
         a, z = np.meshgrid(np.linspace(*SWEEP, 400), np.linspace(0.01, TOP, 20))
         ring("core", a[0], 0.93 * np.cos(a), 0.93 * np.sin(a), z, PIT)
-    if not topping:
-        return
+    if topping:
+        toppings()
+
+
+def toppings():
     # The icing: a pool on top that rounds the edge and runs down the side.
     cols = 2600
     a, d = np.meshgrid(np.linspace(-math.pi, math.pi, cols), np.linspace(0, 0.40, 330))
     run = drips(a / math.tau + 0.5, 11, 13, 0.05, 0.31, repeat=2)
     body = rounded(run, d, math.tau / (cols - 1), 0.40 / 329, 0.016)
     r = np.where(body > 0, 1.0 + 0.046 * body, 0.95)
-    ring("run", a[0], r * np.cos(a), r * np.sin(a), TOP - d, icing)
+    if side == "sweet":  # On the dark side the machines hide the drips, and one of them opens.
+        ring("run", a[0], r * np.cos(a), r * np.sin(a), TOP - d, icing)
     s, a = np.meshgrid(np.linspace(0, 1, 160), np.linspace(-math.pi, math.pi, 721), indexing="ij")
     edge = 0.045
     rr = np.where(s < 0.7, s / 0.7 * (1.049 - edge), 1.049 - edge + edge * np.sin(np.clip((s - 0.7) / 0.3, 0, 1) * math.pi / 2))
@@ -313,11 +318,15 @@ def build_cake(topping=True, fine=False):
         berry = raspberry((0.80 * math.cos(t), 0.80 * math.sin(t), top + 0.235), 0.098, BLACK if kind else RED, 40 + k % 6, bool(kind))
         if in_slice(math.cos(t), math.sin(t)):
             rosette.parent = berry.parent = SLICE
+        if math.sin(t) > 0.1:
+            HIDING.extend((rosette, berry))
     pile = [(0, 0, 0.1), (0.24, 0.06, 0.1), (-0.22, 0.1, 0.1), (0.08, -0.25, 0.1), (-0.17, -0.2, 0.1), (0.1, 0.26, 0.1), (-0.05, 0.02, 0.3), (0.17, -0.09, 0.28), (-0.2, -0.05, 0.27), (0.3, -0.24, 0.09), (-0.38, -0.08, 0.09)]
     for k, (x, y, z) in enumerate(pile):
         berry = raspberry((x, y, top + z), 0.13, BLACK if k in (1, 4, 6, 10) else RED, 80 + k, k in (1, 4, 6, 10))
         if in_slice(x, y) and math.hypot(x, y) > 0.2:
             berry.parent = SLICE
+        if y > 0.05:
+            HIDING.append(berry)
     for x, y, turn in ((0.2, -0.36, -0.7), (-0.33, -0.28, 3.7), (0.02, 0.1, 1.2), (-0.1, -0.05, 2.6)):
         leaf((x, y, top + (0.05 if y < -0.2 else 0.36)), 0.3, turn, 0.3)
 
@@ -361,6 +370,274 @@ def cut_faces():
             z, edge = z[edge > 0.96], edge[edge > 0.96]
             face("drip", (z, edge), 0.98, np.repeat(np.linspace(0, 1, 12)[None], len(z), 0), np.full((len(z), 12), 0.008), icing)
     return made
+
+
+# ---- Servers ----
+
+def picture(name, pixels, colour=True):
+    """Numbers from 0 to 1, as (rows, columns) or (rows, columns, 3), as a Blender image."""
+    rows, cols = pixels.shape[:2]
+    full = np.ones((rows, cols, 4), "f")
+    full[..., :3] = pixels if pixels.ndim == 3 else pixels[..., None]
+    image = bpy.data.images.new(name, cols, rows, float_buffer=True, is_data=not colour)
+    image.pixels.foreach_set(full.ravel())
+    return image
+
+
+def circuit(n=1536, seed=3):
+    """A circuit board that repeats without a joint: tracks that run straight or at 45 degrees and end in pads."""
+    r = np.random.default_rng(seed)
+    cell = 16
+    m = n // cell
+    taken = np.zeros((m, m), bool)
+    track, pad = np.zeros((n, n), "f"), np.zeros((n, n), "f")
+    y, x = np.mgrid[-14:15, -14:15]
+    dot, blob, hole = np.hypot(x, y) < 2.6, np.hypot(x, y) < 6.5, np.hypot(x, y) < 2.6
+
+    def stamp(field, at, shape, value=1):
+        rows, cols = np.nonzero(shape)
+        field[(rows - 14 + at[0]) % n, (cols - 14 + at[1]) % n] = value
+
+    steps = [(0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1)]
+    for _ in range(900):
+        at, way = r.integers(0, m, 2), int(r.integers(0, 4)) * 2
+        if taken[tuple(at)]:
+            continue
+        path = [at]
+        taken[tuple(at)] = True
+        for _ in range(int(r.integers(6, 34))):
+            for turn in ((0, 1, -1) if r.random() < 0.86 else (1, -1, 0)):
+                step = np.array(steps[(way + turn) % 8])
+                if not taken[tuple((path[-1] + step) % m)]:
+                    way = (way + turn) % 8
+                    path.append(path[-1] + step)
+                    taken[tuple(path[-1] % m)] = True
+                    break
+            else:
+                break
+        for a, b in zip(path, path[1:]):
+            for u in np.linspace(0, 1, 12):
+                stamp(track, np.round((a + (b - a) * u) * cell).astype(int), dot)
+        for end in (path[0], path[-1]):
+            stamp(pad, end * cell, blob)
+            stamp(pad, end * cell, hole, 0)
+    return track, pad
+
+
+def grille(n=1024, across=24):
+    """Round holes in a staggered pattern, punched through sheet metal."""
+    y, x = np.mgrid[0:n, 0:n] / n * across
+    rows = 28 / across  # A whole, even number of rows, so the pattern repeats.
+    v = y * rows
+    row = np.round(v)
+    far = np.hypot((x - 0.5 * (row % 2) + 0.5) % 1 - 0.5, (v - row) / rows)
+    return np.clip((far - 0.29) / 0.05, 0, 1)
+
+
+def plated(name, colour, height, rough, metallic, size, depth, glow=None):
+    """A flat surface with its colour and relief painted on, `size` units across. Lies against x-z, or x-y when `size` is negative."""
+    mat = material(name, (0.02, 0.02, 0.02), rough)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = nodes["Principled BSDF"]
+    bsdf.inputs["Metallic"].default_value = metallic
+    coord, axes, both = nodes.new("ShaderNodeTexCoord"), nodes.new("ShaderNodeSeparateXYZ"), nodes.new("ShaderNodeCombineXYZ")
+    links.new(coord.outputs["Object"], axes.inputs[0])
+    for i, axis in enumerate(("X", "Z" if size > 0 else "Y")):
+        scale = nodes.new("ShaderNodeMath")
+        scale.operation, scale.inputs[1].default_value = "MULTIPLY", 1 / abs(size)
+        links.new(axes.outputs[axis], scale.inputs[0])
+        links.new(scale.outputs[0], both.inputs[i])
+
+    def paint(pixels, colour):
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = picture(name, pixels, colour)
+        links.new(both.outputs[0], tex.inputs[0])
+        return tex.outputs[0]
+
+    links.new(paint(colour, True), bsdf.inputs["Base Color"])
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 1, depth
+    links.new(paint(height, False), bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    if glow is not None:
+        links.new(paint(glow, True), bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = 1
+    return mat
+
+
+def board(size):
+    track, pad = circuit()
+    base, line, gold = np.array((0.0075, 0.0036, 0.0050)), np.array((0.060, 0.012, 0.028)), np.array((0.26, 0.10, 0.10))
+    colour = base + track[..., None] * (line - base)
+    colour = np.where(pad[..., None] > 0, gold, colour)
+    return plated("board", colour, np.maximum(track * 0.6, pad), 0.36, 0.25, size, 0.004 * abs(size))
+
+
+def sheet(size, tint=1.0):
+    solid_part = grille()
+    r = np.random.default_rng(5)
+    brushed = np.repeat(r.normal(1, 0.10, (1024, 1)), 1024, 1)
+    colour = (np.array((0.026, 0.017, 0.020)) * tint)[None, None] * (0.05 + 0.95 * solid_part[..., None]) * brushed[..., None]
+    return plated("sheet", colour, solid_part, 0.42, 0.55, size, 0.012 * abs(size))
+
+
+def lamp_paint(name, colour, power):
+    mat = material(name, tuple(v * 0.2 for v in colour), 0.4)
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Emission Color"].default_value = (*colour, 1)
+    bsdf.inputs["Emission Strength"].default_value = power
+    return mat
+
+
+def paints():
+    metal = material("bay", (0.05, 0.043, 0.052), 0.35)
+    metal.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.8
+    return {
+        "shell": material("shell", (0.020, 0.017, 0.021), 0.32, coat=0.3, bump=0.05, bump_scale=200),
+        "face": material("face", (0.009, 0.008, 0.010), 0.45),
+        "metal": metal,
+        "pink": lamp_paint("pink", (1, 0.13, 0.40), 9),
+        "white": lamp_paint("white", (1, 0.62, 0.70), 5),
+        "dim": lamp_paint("dim", (0.5, 0.05, 0.18), 0.6),
+        "cable": material("cable", (0.90, 0.16, 0.36), 0.35, coat=0.4),
+    }
+
+
+def shape(points, faces, mat, parent=None, bevel=0.0):
+    mesh = bpy.data.meshes.new("bit")
+    mesh.from_pydata(points, [], faces)
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new("bit", mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.parent = parent
+    if bevel:
+        soften = obj.modifiers.new("soften", "BEVEL")
+        soften.width, soften.segments = bevel, 3
+        mesh.shade_smooth()
+    return obj
+
+
+def block(at, half, mat, parent=None, bevel=0.0):
+    corners = [(-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1), (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)]
+    points = [tuple(at[i] + half[i] * c[i] for i in range(3)) for c in corners]
+    return shape(points, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat, parent, bevel)
+
+
+def disc(at, radius, deep, mat, parent=None, n=32):
+    """A round button that faces along y."""
+    points = [(at[0] + radius * math.cos(math.tau * i / n), at[1] + s * deep / 2, at[2] + radius * math.sin(math.tau * i / n)) for s in (-1, 1) for i in range(n)]
+    return shape(points, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1)), *[(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)]], mat, parent)
+
+
+def wire(points, radius, mat, parent=None):
+    curve = bpy.data.curves.new("wire", "CURVE")
+    curve.dimensions, curve.bevel_depth, curve.bevel_resolution = "3D", radius, 4
+    line = curve.splines.new("NURBS")
+    line.points.add(len(points) - 1)
+    line.use_endpoint_u = True
+    for point, at in zip(line.points, points):
+        point.co = (*at, 1)
+    curve.materials.append(mat)
+    obj = bpy.data.objects.new("wire", curve)
+    bpy.context.collection.objects.link(obj)
+    obj.parent = parent
+    return obj
+
+
+WIDE, DEEP, TALL = 1.05, 1.08, (TOP + 0.06) / LAYERS
+UNITS = []
+OPEN = 4  # The machine that slides out for the dark scroll, counted from the bottom.
+
+
+def build_servers(cables=True):
+    """Six machines on the back half of the stand, one for each layer. They face away from the cake."""
+    paint = paints()
+    pick = np.random.default_rng(8)
+    lights = [paint["pink"], paint["white"], paint["dim"]]
+    for k in range(LAYERS):
+        holder = bpy.data.objects.new(f"unit{k}", None)
+        bpy.context.collection.objects.link(holder)
+        UNITS.append(holder)
+        z = TALL * (k + 0.5)
+
+        def add(at, half, mat, bevel=0.0):
+            return block(at, half, mat, holder, bevel)
+
+        add((0, DEEP / 2 + 0.02, z), (WIDE, DEEP / 2 - 0.02, TALL / 2 - 0.012), paint["shell"], 0.02)
+        add((0, DEEP + 0.002, z), (WIDE - 0.05, 0.006, TALL / 2 - 0.035), paint["face"], 0.004)
+        kind = ("drives", "ports", "vents", "ports", "drives", "vents")[k]
+        if kind == "drives":
+            for j in range(8):
+                x = -0.86 + 0.205 * j
+                add((x, DEEP + 0.012, z), (0.092, 0.012, TALL / 2 - 0.055), paint["metal"], 0.006)
+                add((x, DEEP + 0.026, z - 0.02), (0.07, 0.004, 0.012), paint["face"])
+                for i in range(3):
+                    add((x - 0.05 + 0.035 * i, DEEP + 0.027, z + 0.075), (0.008, 0.004, 0.008), lights[pick.integers(3)])
+            disc((0.86, DEEP + 0.010, z), 0.045, 0.03, paint["pink"], holder)
+            disc((0.86, DEEP + 0.016, z), 0.034, 0.03, paint["face"], holder)
+        elif kind == "ports":
+            for row in range(2):
+                for j in range(14):
+                    x, v = -0.86 + 0.108 * j, z - 0.055 + 0.11 * row
+                    add((x, DEEP + 0.010, v), (0.042, 0.010, 0.036), paint["metal"], 0.004)
+                    add((x, DEEP + 0.021, v), (0.030, 0.003, 0.024), paint["face"])
+                    add((x + 0.03, DEEP + 0.022, v + 0.045), (0.007, 0.003, 0.006), lights[pick.integers(3)])
+            add((0.80, DEEP + 0.010, z), (0.12, 0.010, 0.08), paint["face"], 0.006)
+            for i, long in enumerate((0.05, 0.08, 0.03, 0.065)):  # A little screen of code. The machines face away, so left is +x.
+                add((0.89 - long, DEEP + 0.022, z + 0.05 - 0.033 * i), (long, 0.002, 0.007), paint["white" if i % 2 else "pink"])
+        else:
+            for row in range(5):
+                for j in range(30):
+                    disc((-0.86 + 0.045 * j + 0.0225 * (row % 2), DEEP + 0.005, z - 0.084 + 0.042 * row), 0.0165, 0.02, paint["metal"], holder, 16)
+            for x in (0.62, 0.84):
+                disc((x, DEEP + 0.012, z), 0.09, 0.03, paint["metal"], holder)
+                disc((x, DEEP + 0.020, z), 0.078, 0.03, paint["face"], holder)
+                disc((x, DEEP + 0.026, z), 0.022, 0.034, paint["pink"], holder)
+        if k < LAYERS - 1:
+            seam = block((0, DEEP / 2 + 0.02, TALL * (k + 1)), (WIDE - 0.03, DEEP / 2 - 0.04, 0.012), paint["pink"], UNITS[k])
+            seam["seam"] = True
+    if cables:
+        for a, b in ((-0.644, -0.320), (-0.428, 0.112), (0.004, 0.328), (-0.752, -0.860)):
+            z1, z2 = TALL * 3.5 - 0.055, TALL * 1.5 + 0.055
+            wire([(a + (b - a) * t + 0.05 * math.sin(t * math.tau), DEEP + 0.03 + 0.15 * math.sin(math.pi * t) ** 0.5, z1 + (z2 - z1) * t) for t in np.linspace(0, 1, 24)], 0.016, paint["cable"], UNITS[2])
+    return paint
+
+
+def grow(t):
+    """0 is a whole cake. By 1 the machines have pushed out of its back half, one after another from the top."""
+    for k, unit in enumerate(UNITS):
+        start = (LAYERS - 1 - k) * 0.09
+        u = min(1, max(0, (t - start) / 0.55))
+        u = 1 - (1 - u) ** 3 * (1 - 1.6 * u)  # Comes out a touch too far, then settles.
+        flat = 0.62 + 0.38 * u
+        unit.scale = (flat, flat, 0.96 + 0.04 * min(1, u))
+        unit.hide_render = t <= 0
+    for topping in HIDING:
+        if "full" not in topping:
+            topping["full"] = topping.scale[0]
+        left = max(0.0, 1 - t * 2.2)
+        topping.scale = (topping["full"] * left,) * 3
+        topping.hide_render = left <= 0
+
+
+def bay(paint):
+    """The empty space behind the machine that slides out: circuit boards on every wall, lit from the rails."""
+    z, pcb, floor = TALL * (OPEN + 0.5), board(0.62), board(-0.62)
+    half = TALL / 2
+    block((0, 0.10, z), (WIDE, 0.01, half), pcb)
+    for side_ in (-1, 1):
+        block((0, 0.6, z + side_ * (half - 0.004)), (WIDE - 0.04, 0.5, 0.004), floor)
+        block((side_ * (WIDE - 0.02), 0.6, z), (0.02, 0.5, half), paint["shell"])
+        block((0, 0.118, z + side_ * (half - 0.018)), (WIDE - 0.05, 0.004, 0.005), lamp_paint("rail", (1, 0.13, 0.40), 3))
+    r = np.random.default_rng(12)
+    chips = [(-0.30, 0.03, 0.055, 0.045), (-0.07, -0.02, 0.085, 0.085), (0.15, 0.06, 0.05, 0.03), (0.17, -0.055, 0.06, 0.04), (0.36, 0.01, 0.07, 0.06), (-0.52, -0.02, 0.06, 0.08), (0.62, 0.0, 0.08, 0.05), (-0.8, 0.02, 0.09, 0.05)]
+    for x, v, wide, tall in chips:
+        block((x, 0.122, z + v), (wide, 0.012, tall), paint["face"], bevel=0.004)
+        legs = int(wide / 0.011)
+        for j in range(legs):
+            for way in (-1, 1):
+                block((x - wide + (j + 0.5) * 2 * wide / legs, 0.113, z + v + way * (tall + 0.006)), (0.0032, 0.003, 0.008), paint["metal"])
+        block((x - wide + 0.014, 0.1345, z + v + tall - 0.014), (0.004, 0.001, 0.004), [paint["pink"], paint["white"]][int(r.integers(2))])
 
 
 def steel():
@@ -484,9 +761,23 @@ def entry_point():
 samples, size = 32, (1200, 1400)
 if TURNING:
     zoom = {"near": 2.5, "close": 6}.get(shot, 1)
-    build_cake(fine=zoom > 1)
+    if side == "sweet" or shot == "turn":
+        build_cake(fine=zoom > 1)
+    else:  # Only the toppings of the cake behind the machines can be seen.
+        toppings()
     plate()
-    if shot == "slice":
+    if side == "dark" or shot == "turn":
+        PAINT = build_servers()
+        grow(1)
+    if shot == "slice" and side == "dark":
+        bay(PAINT)
+        for obj in list(bpy.context.collection.objects):  # The strip of light under the machine stays behind.
+            if "seam" in obj and obj.parent is UNITS[OPEN]:
+                obj.parent = None
+            if "seam" in obj and (obj.parent is None or obj.parent is UNITS[OPEN - 1]):
+                for corner in obj.data.vertices:
+                    corner.co.y = max(corner.co.y, DEEP - 0.045)
+    if shot == "slice" and side == "sweet":
         INSIDES = cut_faces()
     for obj in list(bpy.context.collection.objects):
         if obj is not TURNTABLE and not obj.parent:
@@ -513,12 +804,79 @@ if TURNING:
     if shot == "slice":  # Same view as the still, only wider, so the first frame lands exactly on it.
         samples, size = 14, (1280, 800)
         data.sensor_fit, data.sensor_height, data.clip_start = "VERTICAL", 36, 0.01
-        KNIFE = knife()
+        KNIFE = knife() if side == "sweet" else None
 elif shot == "gauge":
-    build_cake(topping=False)
+    if side == "sweet":
+        build_cake(topping=False)
+    else:
+        build_servers(cables=False)
+        for unit in UNITS:
+            unit.scale.z = TOP / (LAYERS * TALL)
+            unit.parent = TURNTABLE
+        TURNTABLE.rotation_euler.z = math.pi
     studio(side == "dark")
     size = (416, 416)
     camera((0, -9, TOP / 2), (0, 0, TOP / 2), ortho=2.06)
+elif shot.startswith("sponge") and side == "dark":  # Behind the dark sections: circuit board, and vented sheet metal.
+    size, samples = (1024, 1024), 32
+    block((0, 0.05, 0), (1.5, 0.05, 1.5), board(1.0) if shot[-1] == "a" else sheet(1.0))
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.5
+    world.node_tree.nodes["Background"].inputs[0].default_value = (1, 0.72, 0.82, 1)
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy, sun.angle, sun.color = 5, 0.3, (1, 0.86, 0.88)
+    lamp = bpy.data.objects.new("sun", sun)
+    lamp.location = (-1.6, -1.6, 2.2)
+    bpy.context.collection.objects.link(lamp)
+    aim(lamp, (0, 0, 0))
+    camera((0, -3, 0), (0, 0, 0), ortho=1)
+elif shot == "seam" and side == "dark":  # The edge of a machine with a strip of light, and cables hanging from it.
+    size, samples = (2000, 320), 48
+    paint = paints()
+    block((0, -0.01, 0.0745), (2, 0.03, 0.012), paint["shell"], bevel=0.003)
+    block((0, -0.036, 0.0605), (2, 0.006, 0.0028), paint["pink"])
+    r = np.random.default_rng(6)
+    for k in range(9):  # Each cable has copies one page to either side, so the strip repeats.
+        x, wide, drop = (k + r.uniform(-0.2, 0.2)) / 9, r.uniform(0.045, 0.13), r.uniform(0.045, 0.125)
+        paint_k = paint["cable"] if k % 3 else paint["shell"]
+        for copy in (-1, 0, 1):
+            u = np.linspace(-1, 1, 30)
+            wire([(x - 0.5 + copy + wide * v, -0.022 - 0.012 * (1 - v * v) - 0.002 * (k % 3), 0.066 - drop * (1 - v**4)) for v in u], 0.0052 if k % 3 else 0.0042, paint_k)
+            for v in (-1, 1):
+                block((x - 0.5 + copy + wide * v, -0.024, 0.055), (0.008, 0.008, 0.011), paint["metal"], bevel=0.002)
+    bpy.ops.mesh.primitive_plane_add(size=6, rotation=(math.pi / 2, 0, 0), location=(0, 0, 0))
+    bpy.context.object.is_shadow_catcher = True
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy, sun.angle, sun.color = 4.6, 0.3, (1, 0.90, 0.90)
+    lamp = bpy.data.objects.new("sun", sun)
+    lamp.location = (-1.3, -1.6, 2.0)
+    bpy.context.collection.objects.link(lamp)
+    aim(lamp, (0, 0, 0))
+    camera((0, -3, 0), (0, 0, 0), ortho=1)
+elif shot == "base" and side == "dark":  # The foot of the stack on its stand.
+    size, samples = (2000, 460), 48
+    paint = paints()
+    block((0, 0.05, 0.26), (2, 0.05, 0.20), sheet(0.5))
+    block((0, -0.01, 0.048), (2, 0.025, 0.014), paint["shell"], bevel=0.004)
+    block((0, -0.034, 0.030), (2, 0.004, 0.0035), paint["pink"])
+    block((0, -0.05, -0.012), (2, 0.18, 0.012), paint["shell"], bevel=0.008)
+    light((-1.2, -1.4, 1.7), (0, 0, 0.05), 0.9, 60, (1, 0.90, 0.90))
+    light((1.4, -1.6, 0.8), (0, 0, 0.05), 1.2, 10, (1, 0.6, 0.8))
+    camera((0, -3, 1.05), (0, -0.05, 0.045), ortho=1)
+elif shot == "keycap":  # What drifts through the dark side in place of the fruit.
+    size = (420, 420)
+    a = np.linspace(0, math.tau, 97)
+    square = 1 / (np.abs(np.cos(a)) ** 7 + np.abs(np.sin(a)) ** 7) ** (1 / 7)
+    wide = np.array([0.93, 0.90, 0.70, 0.62, 0.5, 0.25, 0.0])[:, None]
+    high = np.array([-0.62, -0.58, 0.42, 0.50, 0.485, 0.455, 0.44])[:, None]
+    cap = grid("cap", wide * square * np.cos(a), wide * square * np.sin(a), high + 0 * a, material("cap", (0.80, 0.09, 0.27), 0.38, 0.1, coat=0.3))
+    cap.rotation_euler = (0.95, 0.12, 0.42)
+    mark = material("mark", (0.02, 0.008, 0.012), 0.4)
+    for points in ([(-0.24, 0.2), (0.02, 0), (-0.24, -0.2)], [(0.08, -0.22), (0.34, -0.22)]):
+        for p, q in zip(points, points[1:]):
+            wire([(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, 0.475) for u in np.linspace(0, 1, 5)], 0.034, mark, cap)
+    light((-4, -4, 5), (0, 0, 0), 3, 620, (1, 0.94, 0.94))
+    light((4, 2, 2), (0, 0, 0), 2, 260, (1, 0.7, 0.9))
+    camera((0, -9, 0), (0, 0, 0), ortho=2.6)
 elif shot.startswith("sponge"):
     world.node_tree.nodes["Background"].inputs[1].default_value = 0.8
     n, size, samples = 1024, (1024, 1024), 32
@@ -604,6 +962,17 @@ def turn_to(t):
     u = min(1, max(0, (t - 0.1) / 0.8))
     TURNTABLE.rotation_euler.z = math.pi * (u**3 * (u * (6 * u - 15) + 10)) - swing
     studio(u * u * (3 - 2 * u))
+    grow((t - 0.16) / 0.42)
+
+
+def slide_to(t):
+    """The dark side has nothing to cut: one machine slides out, and the camera goes in where it was."""
+    x, y, z, twist = glide([(0, 0, 0, 0, 0), (0.08, 0, 0, 0, 0), (0.36, 0, 1.25, 0, 0), (0.52, -0.9, 2.5, 0.02, 0.28), (0.72, -4.2, 4.6, -0.1, 0.8), (1, -6, 5.5, -0.1, 1)], t)
+    UNITS[OPEN].location, UNITS[OPEN].rotation_euler.z = (x, y, z), twist
+    ax, ay, az, bx, by, bz, zoom = glide(INWARD, t)
+    scene.camera.location = (ax, ay, az)
+    aim(scene.camera, (bx, by, bz))
+    scene.camera.data.lens = math.exp(zoom)
 
 
 def slice_to(t):
@@ -631,8 +1000,16 @@ CAMERA = [
     (0.86, 0.2, -1.55, 2.12, -0.3, -0.42, 1.72, LENS(48)),
     (1, -0.176, -0.558, 1.89, -0.335, -0.436, 1.872, LENS(40)),
 ]
+GAP = TALL * (OPEN + 0.5)
+INWARD = [
+    (0, 0, -11.5, 3.6, 0, 0, 1.0, LENS(112)),
+    (0.36, 0.15, -9.0, 3.2, 0, 0, 1.15, LENS(100)),
+    (0.64, 0.30, -4.6, GAP + 0.42, 0.02, -0.4, GAP, LENS(70)),
+    (0.86, 0.10, -1.50, GAP + 0.05, 0.02, -0.1, GAP, LENS(46)),
+    (1, 0.02, -0.46, GAP, 0.02, -0.1, GAP, LENS(49)),
+]
 if FRAMES > 1:
-    pose = {"turn": turn_to, "slice": slice_to}[shot]
+    pose = {"turn": turn_to, "slice": slide_to if side == "dark" else slice_to}[shot]
     chosen = range(FRAMES)[slice(*[int(v) if v else None for v in sys.argv[5].split(":")])] if len(sys.argv) > 5 else range(FRAMES)
     scene.render.use_persistent_data = True
     if shot == "turn":  # Real motion blur, so the fast middle of the turn stays smooth.

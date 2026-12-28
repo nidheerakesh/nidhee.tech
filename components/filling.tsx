@@ -2,20 +2,22 @@ import type { Section } from "@/content/types";
 
 const FRUIT = [["raspberry", 74, 14, 6.5, 0.1], ["blackberry", 80, 52, 9, 0.24], ["raspberry", 72, 82, 7.5, 0.14]] as const;
 
-/** Berries floating past at different depths, kept to the side so they never sit under text. */
+/** Berries on the sweet side, keycaps on the dark one, floating past at different depths. Kept to the side so they never sit under text. */
 export function Fruit({ seed }: { seed: number }) {
   return (
     <div className="fruit" aria-hidden="true">
       {FRUIT.map(([kind, x, y, size, rate], i) => (
         <div key={x} data-drift={rate} style={{ left: `${x + ((seed * 5 + i * 3) % 7)}%`, top: `${(y + seed * 7) % 88}%`, width: `${size}rem` }}>
-          <img src={`/cake/${kind}.webp`} alt="" width={420} height={420} loading="lazy" decoding="async" style={{ rotate: `${(seed * 47 + i * 70) % 60 - 30}deg` }} />
+          {[["on-sweet", kind], ["on-dark", "keycap"]].map(([side, picture]) => (
+            <img key={side} className={side} src={`/cake/${picture}.webp`} alt="" width={420} height={420} loading="lazy" decoding="async" style={{ rotate: `${(seed * 47 + i * 70) % 60 - 30}deg` }} />
+          ))}
         </div>
       ))}
     </div>
   );
 }
 
-/** A mini cake that follows along. A berry sinks through it to show how deep you are. */
+/** A mini cake, or stack, that follows along. A berry or a keycap sinks through it to show how deep you are. */
 export function Gauge({ sections }: { sections: Section[] }) {
   return (
     <nav className="gauge" aria-label="Cake layers">
@@ -29,7 +31,10 @@ export function Gauge({ sections }: { sections: Section[] }) {
         ))}
       </ol>
       <div className="gauge-board" aria-hidden="true" />
-      <div className="gauge-berry" aria-hidden="true"><img src="/cake/raspberry.webp" alt="" width={420} height={420} /></div>
+      <div className="gauge-berry" aria-hidden="true">
+        <img className="on-sweet" src="/cake/raspberry.webp" alt="" width={420} height={420} loading="lazy" />
+        <img className="on-dark" src="/cake/keycap.webp" alt="" width={420} height={420} loading="lazy" />
+      </div>
       <p className="gauge-depth on-dark" aria-hidden="true">000 mm</p>
     </nav>
   );

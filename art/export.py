@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageChops
 
 source, target = map(Path, sys.argv[1:3])
-WIDTHS = {"cake": 1200, "near": 1100, "close": 1500, "gauge": 416, "sponge-a": 1024, "sponge-b": 1024, "seam": 1600, "base": 2000, "raspberry": 420, "blackberry": 420}
+WIDTHS = {"cake": 1200, "near": 1100, "close": 1500, "gauge": 416, "sponge-a": 1024, "sponge-b": 1024, "seam": 1600, "base": 2000, "raspberry": 420, "blackberry": 420, "keycap": 420}
 QUALITY = {"sponge-a": 62, "sponge-b": 62, "close": 70, "near": 74}
 
 for shot, target_width in WIDTHS.items():
@@ -38,7 +38,7 @@ for shot, target_width in WIDTHS.items():
         if picture.width > target_width:
             picture = picture.resize((target_width, round(picture.height * target_width / picture.width)), Image.LANCZOS)
         name = {"base": "foot"}.get(shot, shot)
-        name = name if shot.endswith("berry") else f"{name}-{side}"
+        name = name if shot.endswith("berry") or shot == "keycap" else f"{name}-{side}"
         if shot == "cake":  # Phones get a lighter copy.
             picture.resize((560, 653), Image.LANCZOS).save(target / f"{name}-small.webp", quality=76, method=6)
         picture.save(target / f"{name}.webp", quality=QUALITY.get(shot, 82), method=6)
