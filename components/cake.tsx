@@ -34,6 +34,10 @@ export function Cake({ sections }: { sections: Section[] }) {
             />
           )))}
         <canvas className="cake-turn" />
+        <div className="doll">
+          <img className="on-sweet" src="/cake/doll-baker.webp" alt="" width={390} height={660} decoding="async" />
+          <img className="on-dark" src="/cake/doll-programmer.webp" alt="" width={390} height={660} loading="lazy" decoding="async" />
+        </div>
       </div>
       {sections.map((section, i) => (
         <a key={section.id} className="cake-label" href={`#${section.id}`} aria-label={section.label} style={spots(i)}>

@@ -39,6 +39,11 @@ export function twirl(to: Side): boolean {
       stage.getContext("2d")?.drawImage(picture, 0, 0);
     }
     cake.dataset.turning = String(at);
+    // The doll spins on the spot with it, and has changed her outfit by the time she faces us again.
+    const spin = Math.min(1, Math.max(0, (at - 0.2) / 0.6));
+    cake.dataset.doll = spin < 0.5 ? "sweet" : "dark";
+    cake.style.setProperty("--spin", Math.max(0.12, Math.abs(Math.cos(Math.PI * spin))).toFixed(3));
+    cake.style.setProperty("--hop", Math.sin(Math.PI * spin).toFixed(3));
   };
   const step = (now: number) => {
     const t = Math.min(1, Math.max(0, (now - start) / length));

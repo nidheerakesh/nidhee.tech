@@ -45,6 +45,12 @@ for shot, target_width in WIDTHS.items():
 
 
 
+for who in ("baker", "programmer"):  # Trimmed to the doll, both on the same size of card so they swap places exactly.
+    file = source / f"doll-{who}.png"
+    if file.exists():
+        Image.open(file).crop((90, 40, 610, 920)).resize((390, 660), Image.LANCZOS).save(target / f"doll-{who}.webp", quality=84, method=6)
+
+
 def reel(name, folder, small, quality, small_quality, light=None):
     """Packs a moving shot into one file: a count, that many lengths, then the pictures one after another."""
     files = sorted(folder.glob("*.png"))

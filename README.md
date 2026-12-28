@@ -64,4 +64,6 @@ python art/export.py renders public/cake
 
 The two moving shots, `turn` and `slice`, write a folder of pictures, which `art/export.py` packs into one `.reel` file each. The page plays them on a canvas from `lib/reel.ts`: `turn` when the side changes, `slice` as you scroll. Phones get smaller packs. Slow connections, and browsers asked to save data, get the plain zoom instead.
 
+`art/doll.py` makes the two dolls (`baker` and `programmer`) that stand beside the cake; save them as `doll-baker.png` and `doll-programmer.png` for `art/export.py`. It also needs `scikit-image`.
+
 `art/cake.py` lists every shot. Add a number such as `0.25` at the end for a quick draft. The dark side is a stack of servers, built in the same file by `build_servers`. If the drips move, it prints a new `ENTRY` to copy into `lib/dive.ts`.

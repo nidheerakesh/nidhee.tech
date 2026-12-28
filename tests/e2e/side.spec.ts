@@ -110,3 +110,21 @@ test("reduced motion never turns the cake", async ({ page }) => {
   await toDark(page).click();
   await expect(page.locator(".cake-shot")).not.toHaveAttribute("data-turning");
 });
+
+test("the doll beside the cake wears the outfit of the side", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".doll .on-sweet")).toBeVisible();
+  await expect(page.locator(".doll .on-dark")).toBeHidden();
+  await page.locator("[data-side-switch]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+  await expect(page.locator(".cake-shot")).not.toHaveAttribute("data-turning");
+  await expect(page.locator(".doll .on-dark")).toBeVisible();
+  await expect(page.locator(".doll .on-sweet")).toBeHidden();
+  // She never covers the words or the buttons.
+  const clear = await page.evaluate(() => {
+    const box = (e: Element) => e.getBoundingClientRect();
+    const doll = box(document.querySelector(".doll")!);
+    return [...document.querySelectorAll(".hero .window, .cake-label")].map(box).every((b) => b.right <= doll.left || b.left >= doll.right || b.bottom <= doll.top || b.top >= doll.bottom);
+  });
+  expect(clear).toBe(true);
+});

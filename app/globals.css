@@ -274,6 +274,20 @@ html:not(:has([data-side-switch])) .twirl { display: none; }
 [data-filming] .cake-shot::before { opacity: var(--labels, 1); }
 .cake-shot img[data-src] { display: none; }
 .cake-shot img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A little Nidhi in front of the stand: a baker on one side, a programmer on the other. She hops hello, then stands still. */
+.doll { position: absolute; left: -3%; bottom: -1%; width: 25%; aspect-ratio: 39 / 66; opacity: var(--labels, 1); transform-origin: 50% 100%; animation: hello 0.7s cubic-bezier(0.3, 0, 0.3, 1) 1.5s 2; }
+.doll::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: -1.5%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, var(--shade), transparent); }
+.cake-shot .doll img { transform-origin: 50% 100%; }
+.cake-shot[data-turning] .doll { animation: none; }
+.cake-shot[data-turning] .doll img { display: none; visibility: visible; transform: translateY(calc(var(--hop) * -7%)) scaleX(var(--spin)); }
+.cake-shot[data-doll="sweet"][data-turning] .doll .on-sweet, .cake-shot[data-doll="dark"][data-turning] .doll .on-dark { display: block; }
+[data-filming] .cake-shot:not([data-turning]) .doll img { visibility: visible; }
+@keyframes hello {
+  0%, 100% { transform: none; }
+  18% { transform: scale(1.05, 0.93); }
+  52% { transform: translateY(-9%) scale(0.98, 1.03); }
+  84% { transform: scale(1.04, 0.95); }
+}
 .cake-label {
   position: absolute; display: flex; align-items: center; min-height: 2.75rem; translate: 0 -50%; padding-left: min(4.25rem, 14vw);
   font-size: 0.9375rem; font-weight: 600; white-space: nowrap; opacity: var(--labels, 1);
@@ -301,6 +315,10 @@ html:not(:has([data-side-switch])) .twirl { display: none; }
   .scene[data-flat] { height: auto; margin-bottom: 0; }
   .scene:not([data-flat]) .scene-frame { position: sticky; top: 4rem; height: calc(100svh - 4rem); overflow: clip; }
   .scene-cake { transform-origin: 0 0; }
+}
+
+@media (min-width: 640px) {
+  .doll { left: -20%; width: 34%; }
 }
 
 @media (min-width: 900px) {
@@ -362,13 +380,14 @@ html:not(:has([data-side-switch])) .twirl { display: none; }
   .button-main:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
   .entry:hover h3 a { color: var(--accent); }
   .entry:hover .dots { border-color: var(--accent); }
+  .cake-shot:not([data-turning]) .doll:hover img { animation: hello 0.7s cubic-bezier(0.3, 0, 0.3, 1); }
   .gauge a:hover > span { opacity: 1; }
   .cake-label:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
 }
 :is(.switch, .button):active { transform: scale(0.97); }
 
 @media (prefers-reduced-motion: reduce) {
-  .cake-shot, .prompt span, .cursor { animation: none; }
+  .cake-shot, .doll, .cake-shot .doll:hover img, .prompt span, .cursor { animation: none; }
   .switch, .button, .gauge, .gauge a { transition: none; }
   :is(.switch, .button):active { transform: none; }
 }

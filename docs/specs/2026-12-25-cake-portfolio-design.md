@@ -126,6 +126,7 @@ About 60% ground, 30% second surface, 10% accent. No glows or glass effects. Sec
 |---|---|---|
 | Switching sides | The cake makes half a turn. As its back comes round, six servers push out of it one after another, one for each layer, and the page comes round with it into the other side | About 1.3s |
 | Opening | The cake is already visible; it lifts slightly, then settles | About 1.2s, once |
+| The doll | A small doll of Nidhi stands in front of the stand: a baker on the sweet side, a programmer on the dark side. She hops twice when the page opens, spins as the cake turns and comes round in the other outfit. She fades out with the labels when the dive starts. Decoration only, so screen readers skip her; still with reduced motion | About 1.4s hello, then with the twirl |
 | Diving in | A knife cuts the cake, a slice comes out, and the camera goes in through the gap to the top layer, which becomes the page. Scrolling back closes it. On the dark side one server slides out instead, and the camera goes in through the bay to a circuit board | Follows scroll |
 | Sinking | Each section is a full-width layer with cream dripping over it. Crumb and berries drift at different depths | Follows scroll |
 | Mini cake | On wide screens a small cake follows along. A berry sinks through it and the current layer slides out | Follows scroll |
