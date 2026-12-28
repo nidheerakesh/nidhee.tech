@@ -123,3 +123,12 @@ test("the berry reaches the plate at the end", async ({ page }) => {
   await scrollTo(page, 1e6);
   await expect(page.locator(".gauge-depth")).toHaveText("240 mm");
 });
+
+for (const [width, height] of [[390, 664], [390, 740], [360, 664]] as const) {
+  test(`the opening leaves room for the dive on a ${width} by ${height} phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-side", "dark");
+    await expect(page.locator("[data-flat]")).toHaveCount(0);
+  });
+}
